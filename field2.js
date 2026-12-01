@@ -158,7 +158,7 @@ function hlSave(){if(!G.hls||!G.hls.length)return;const a=hlLoad();a.push({s:R.s
 function hlPlay(gi,hi){const g=hlLoad()[gi],h=g&&g.list[hi];if(!h||!G||!P||G.live)return;const dec=hlDec(h.h),sv={U:{...TEAM.U},C:{...TEAM.C}},nm=G.nmap,ph=G.phase;
  Object.assign(TEAM.U,h.h.tm.U);Object.assign(TEAM.C,h.h.tm.C);G.nmap=dec.nmap;$('modal').hidden=1;
  G.rp={P:dec.P,t:0,i:0,ph:ph=='replay'?'over':ph,msg:G.msg,hold:0,after:()=>{Object.assign(TEAM.U,sv.U);Object.assign(TEAM.C,sv.C);G.nmap=nm;hlUI()}};G.phase='replay';ui()}
-function hlUI(){VW.page='box';const a=hlLoad();modal(`${nav()}<h1>Highlights</h1><p class="dim">The best plays from your last two games. They play in slow motion; tap to skip.</p>
+function hlUI(){VW.page='hl';const a=hlLoad();modal(`${nav()}<h1>Highlights</h1><p class="dim">The best plays from your last two games. They play in slow motion; tap to skip.</p>
  ${a.slice().reverse().map((g,ri)=>{const gi=a.length-1-ri;return`<h3>${g.po||'Week '+(g.w+1)} vs ${esc(g.on)} (${g.sc})</h3><div class="grid">${g.list.map((h,hi)=>B(`hlPlay(${gi},${hi})`,`${esc(h.t)}<br><small>${esc(h.q)}</small>`)).join('')}</div>`}).join('')||'<p class="dim">Play a game to collect highlights.</p>'}`)}
 {const _eg=endGame;endGame=function(){try{if(G&&G.live&&!G.chal&&feat('hl'))hlSave()}catch(e){console.error(e)}return _eg()}}
 [NAVF,NAVC].forEach(a=>{const i=a.findIndex(x=>x[0]=='box');if(!a.some(x=>x[0]=='hl'))a.splice(i+1,0,['hl','hlUI()','Highlights'])});
