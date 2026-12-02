@@ -102,7 +102,7 @@ function resolve(){const b=P.b,r=b.tgt,l={x:b.tx,y:b.ty};b.st='dead';let dd=null
  if(u<ic+cc){b.st='carry';b.c=r;P.rec=r;sRec(P.passer,'pc');sRec(r,'rc')}else if(rnd()<(m<1.8?.4:rd<1.5?.22:.08))tip(l);else endPlay('inc')}
 function endPlay0(k,x){if(P.over)return;P.over=1;P.b.st='dead';P.off.concat(P.def).forEach(p=>{G.stm[p.t+p.s+p.i]=p.stm});const d=G.dir,u=G.poss=='U',gl=d>0?110:10;let msg='';x=x==null?P.L:x;
  if(G.two){G.two=0;const ok=k=='td';if(ok)G.sc[u?0:1]+=2;G.msg=ok?'Two-point conversion is good!':'Two-point try fails.';G.next='kick';G.phase='post';G.pt=1.8;save();return}
- if(P.kr&&k!='td'){const own=d>0?10:110;if((x-own)*d<=0){G.nl=own+d*25;G.next='same';G.down=1;G.ytg=10;G.msg='Tackled in the end zone: touchback, ball at the 25.';G.phase='post';G.pt=1.6;save();return}G.nl=clamp(x,11,109);G.next='same';G.down=1;G.ytg=10;G.msg='Returned to the '+Math.round((G.nl-own)*d)+' yard line';G.phase='post';G.pt=1.6;save();return}
+ if(P.kr&&k!='td'){const own=d>0?10:110;if((x-own)*d<=0){const tb=P.krK=='ko'?25:20;G.nl=own+d*tb;G.next='same';G.down=1;G.ytg=10;G.msg=`Tackled in the end zone: touchback, ball at the ${tb}.`;G.phase='post';G.pt=1.6;save();return}G.nl=clamp(x,11,109);G.next='same';G.down=1;G.ytg=10;G.msg='Returned to the '+Math.round((G.nl-own)*d)+' yard line';G.phase='post';G.pt=1.6;save();return}
  if(k=='td'){G.sc[u?0:1]+=6;msg='TOUCHDOWN!';if(u)R.pts+=3;G.next='xp'}
  else if(k=='int'||k=='fum'){msg=k=='fum'?'FUMBLE! Defense recovers':'INTERCEPTED!';G.next='flip';G.nl=x;if(!u)R.pts+=2}
  else{const own=d>0?10:110;if((k=='sack'||k=='tackle')&&(x-own)*d<=0){G.sc[u?1:0]+=2;if(!u)R.pts+=3;G.next='safety';G.msg='SAFETY! Two points and the ball.';G.phase='post';G.pt=2;save();return}

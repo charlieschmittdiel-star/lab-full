@@ -27,6 +27,25 @@ function doFG(){if(G.phase!='pre'||G.ch)return;const u=G.poss=='U',d=G.dir,fd=fg
  if(ok){G.sc[u?0:1]+=3;G.msg=`FIELD GOAL IS GOOD from ${fd} yards!`;if(u)R.pts+=2;G.next='kick'}
  else{const spot=P.L-d*7;G.msg=`Field goal no good from ${fd} yards.`;G.next='flip';G.nl=clamp(d>0?Math.min(spot,90):Math.max(spot,30),11,109)}
  G.phase='post';G.pt=2.4;save()}
+// A plain 4th-down call (used when the coach's math isn't): smart=0 is an old-school coach, smart=1 a sharper one.
+// Both read the score and the clock, never punt inside the other team's 38, and only try kicks they can make.
+// Returns 'go', 'fg' or 'punt'.
+function k4FGp(side,fd){if(typeof stFGp=='function')return stFGp(side,fd);const k=kickerOf(side),rg=40+(k.str-60)*.4;return clamp(1.05-(fd-20)*.012+(k.skl-70)*.004-Math.max(0,fd-rg)*.015,.03,.99)}
+function k4Plain(side,smart){const d=G.dir,dg=((d>0?110:10)-P.L)*d,ytg=G.ytg,fd=Math.round(dg+17),lead=side=='U'?G.sc[0]-G.sc[1]:G.sc[1]-G.sc[0],q=G.q,clk=G.clk;
+ const pf=k4FGp(side,fd),fgOK=pf>=(smart?.5:.38),goal=ytg>=dg;
+ if(clk<=8&&q==2)return pf>=.15?'fg':'go';                                         // last play of the half: kick it if you can
+ if(clk<=8&&q>=4){if(lead<=0&&-lead<=3&&pf>=.05)return'fg';if(lead<0)return'go';return pf>=.6?'fg':dg>=60?'punt':'go'}
+ if(q>=4&&lead<0){const need=-lead;                                                 // behind late: you need points and the ball
+  if(clk<=120||(need>3&&clk<=180)||(need>8&&clk<=360)){if(need<=3&&pf>=.2)return'fg';if(need>8&&fgOK&&clk>90)return'fg';return'go'}}
+ if(q>=4&&lead>0&&clk<=300){if(fgOK)return'fg';if(dg<38)return pf>=.2?'fg':'go';return ytg<=1&&dg<=40?'go':'punt'}  // ahead late: points or field position
+ if(fgOK&&!(smart&&goal&&ytg<=1))return'fg';
+ if(dg<38)return pf>=(smart?.3:.2)&&ytg>(smart?2:1)?'fg':'go';                      // too close to punt
+ if(ytg<=1&&dg<=(smart?70:55))return'go';
+ if(ytg<=(smart?3:2)&&dg<=(smart?50:42))return'go';
+ if(smart&&ytg<=5&&dg<=40)return'go';
+ if(smart&&ytg<=2&&dg<=60&&lead<0&&q>=3)return'go';
+ return'punt'}
+function k4Do(c){if(c=='go')return false;if(c=='fg')doFG();else doPunt();return true}
 // Extra points and two-point tries
 function xpFlow(){if(G.poss=='U'){G.ch={k:'xp'};G.phase='pre';G.msg='Touchdown! Kick the extra point or go for two?';ui();return}
  if(cpuGoFor2())return chTwo();doXP()}

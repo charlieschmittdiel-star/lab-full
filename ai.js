@@ -97,12 +97,8 @@ function cpuRun(c,dt){const iq=c.t=='C'?IQ():.75,d=G.dir,D=P.def;let best=[d,0],
   if(sc>bs){bs=sc;best=[fx,fy]}}
  mv(c,c.x+best[0]*6,c.y+best[1]*6,c.spd*.93,dt);const n=D.reduce((a,p)=>dist(p,c)<dist(a,c)?p:a);if(!n.eng&&dist(n,c)<2.6&&rnd()<dt*(.6+iq*1.8))aiMove(c,n,iq)}
 // ---------- CPU fourth downs and conversions ----------
-function cpu4th(){const iq=IQ(),d=G.dir,dg=((d>0?110:10)-P.L)*d,k=kickerOf('C'),rg=40+(k.str-60)*.4,fd=dg+17,lead=G.sc[1]-G.sc[0],fgOK=fd<=rg+4;
- if(rnd()>iq){if(fgOK){doFG();return true}if(G.ytg<=2&&dg<=60)return false;doPunt();return true}
- const desperate=G.q>=4&&lead<0&&(G.clk<=240||(lead<-8&&G.clk<=420));
- if(desperate){if(fgOK&&lead>=-3&&G.clk<=40){doFG();return true}return false}
- if(fgOK&&!(G.ytg<=1&&dg<=4)){doFG();return true}
- if((G.ytg<=1&&dg<=70)||(G.ytg<=3&&dg<=42)||(G.ytg<=2&&dg<=55&&lead<0))return false;doPunt();return true}
+// the smarter the CPU (higher difficulty), the more often it makes the sharper call
+function cpu4th(){return k4Do(k4Plain('C',rnd()<IQ()?1:0))}
 function cpuGoFor2(){const iq=IQ(),lead=G.sc[1]-G.sc[0];if(rnd()>iq)return G.q>=4&&(lead==-2||lead==-5)&&rnd()<.5;
  return(G.q>=4||(G.q==3&&G.clk<120))&&[-2,-5,-10,1,5,-9,-12].includes(lead)}
 

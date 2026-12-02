@@ -106,7 +106,7 @@ function mHalf(){if(feat('cpuadj')&&rnd()<.25+.7*IQ()&&G.dburn){const e=Object.e
 {const _cp=cpuPlay;cpuPlay=function(){let n=_cp();const all=allP();
  if(feat('cputrick')&&feat('plays2')&&rnd()<.015+.025*IQ()){const t=['Flea Flicker','HB Pass','PA Deep','RPO Slant'].filter(k=>all[k]);if(t.length)return t[rnd()*t.length|0]}
  if(feat('cpu2m')&&(G.q==2||G.q>=4)&&G.clk<120&&(G.q==2||G.sc[1]<=G.sc[0])&&rnd()<IQ()){const t=['Curls','Post Corner','Slants','Verts','Mesh'].filter(k=>all[k]);if(t.length)return t[rnd()*t.length|0]}return n}}
-{const _c4=cpu4th;cpu4th=function(){const d=G.dir,dg=((d>0?110:10)-P.L)*d;if(feat('cputrick')&&dg>45&&G.ytg<=3&&(G.sc[1]<G.sc[0]||G.q<=2)&&rnd()<.03+.07*IQ()){G.msg='FAKE PUNT by the CPU!';xLog(`${tAbbr(G.opp.n)}: fake punt!`);return false}return _c4()}}
+{const _c4=cpu4th;cpu4th=function(){const d=G.dir,dg=((d>0?110:10)-P.L)*d;if(feat('cputrick')&&dg>45&&dg<=75&&G.ytg<=3&&G.clk>8&&(G.sc[1]<G.sc[0]||G.q<=2)&&rnd()<.03+.07*IQ()){G.msg='FAKE PUNT by the CPU!';xLog(`${tAbbr(G.opp.n)}: fake punt!`);return false}return _c4()}}
 // ---------- route presets and play tags (offensive play editor) ----------
 const RPRE={Slant:[[2,0],[8,6]],Out:[[6,0],[6,-8]],In:[[7,0],[7,8]],Post:[[10,0],[22,8]],Corner:[[10,0],[20,-8]],Go:[[28,0]],Curl:[[11,0],[9,1]],Comeback:[[13,0],[11,-3]],Wheel:[[1,-4],[4,-7],[22,-7]],Flat:[[1,-7]],'Clear':[]};
 const TAGS=['Short yardage','3rd and long','Red zone','2-minute','Deep shot'];let PTAG={};try{PTAG=JSON.parse(lsGet('gdtags'))||{}}catch(e){}

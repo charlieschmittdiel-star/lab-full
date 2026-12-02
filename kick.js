@@ -4,7 +4,7 @@
 // Punts can be returned, fair-caught, downed or kicked out of bounds. Also onside kicks, fake punts and fake field goals,
 // and the fix for returns (no QB standing around, no line of scrimmage or first-down line).
 // ---------- returns: hide the QB (he's not on the return team) ----------
-{const _kr=krSetup;krSetup=function(lx,d,kind){_kr(lx,d,kind);const q=P.off[0];q.gone=1;q.x=q.sx=-40;q.y=q.sy=-40;q.vx=q.vy=0;if(typeof xRecStart=='function')xRecStart()}}
+{const _kr=krSetup;krSetup=function(lx,d,kind){_kr(lx,d,kind);P.krK=kind;const q=P.off[0];q.gone=1;q.x=q.sx=-40;q.y=q.sy=-40;q.vx=q.vy=0;if(typeof xRecStart=='function')xRecStart()}}
 // ---------- kicking ----------
 const kFac=s=>1.3-(s.skl-50)/100;                       // how much a kicker's miss drifts (better kickers drift less)
 const kWx=()=>!feat('weather')||!G.wx?1:G.wx=='snow'?.92:G.wx=='rain'?.95:1;
@@ -33,7 +33,7 @@ function kickStart(kind){
  if(!P.kk.u)kAuto();
  if(typeof xRecStart=='function')xRecStart();ui()}
 function kAuto(){const kk=P.kk,s=kk.k.sk;
- if(kk.kind=='punt'){kk.pow=clamp(.76+rnd()*.24,0,1);kk.acc=clamp(gauss()*.27,-1,1);if(FT('nfl')){const d=G.dir,dg=((d>0?110:10)-P.L)*d,base=(64+(s.str-70)*.45)*kWx(),need=((dg-12+rnd()*13)+14)/base;if(dg<58)kk.pow=clamp(Math.min(kk.pow,(need-.62)/.45),.15,1)}}
+ if(kk.kind=='punt'){kk.pow=clamp(.76+rnd()*.24,0,1);kk.acc=clamp(gauss()*.27,-1,1);{const d=G.dir,dg=((d>0?110:10)-P.L)*d,base=(NF(56,64)+(s.str-70)*.45)*kWx(),need=((dg-12+rnd()*13)+14)/base;if(dg<70)kk.pow=clamp(Math.min(kk.pow,(need-.62)/.45),.15,1)}}
  else{kk.pow=clamp(((kk.fd+8+rnd()*5)/Math.max(.1,1-3.78/kk.fd)/kMaxC(s)-.45)/.55,.3,1);kk.acc=clamp(gauss()*(.36-(s.skl-60)*.004)*(kk.kind=='xp'?NF(1,1.1):NF(1,1.3)),-1,1)}
  kk.st='snap';kk.t=0}
 function kickTap(){const kk=P&&P.kk;if(G.phase!='kick'||!kk||!kk.u)return;
@@ -71,11 +71,11 @@ function kEnd(){const kk=P.kk,d=G.dir,u=G.poss=='U',fd=kk.fd,side=u?tAbbr(R.lg.t
  P.over=1;G.run=false;kk.st='done';kk.post=1.4;
  if(kk.kind=='punt'){const recvGoal=d>0?110:10,lx=kk.lx,yl=x=>Math.round(Math.abs(x-recvGoal)),kname=xNm2(O0());
   P.b.z=0;G.next='flip';
-  if(kk.fo<1&&(lx-recvGoal)*d<0){G.nl=clamp(lx,11,109);G.msg=`Punt goes out of bounds at the ${yl(lx)}.`}
+  if(kk.fo<1&&(lx-recvGoal)*d<0){G.nl=clamp(lx,11,109);G.msg=`Punt goes out of bounds at the ${yl(G.nl)}.`}
   else if((lx-recvGoal)*d>=0){G.nl=recvGoal-d*20;G.msg='Punt into the end zone: touchback.'}
   else{const yd=(recvGoal-lx)*d;
-   if(!P.prc&&yd<10&&kk.hang>3&&rnd()<.6){G.nl=clamp(lx,11,109);G.msg=`Punt downed at the ${yl(lx)}!`}
-   else if(!P.prc&&kk.hang>=NF(4.2,3.4)&&rnd()<NF(.3,.5)){G.nl=clamp(lx,11,109);G.msg=`Fair catch at the ${yl(lx)}.`}
+   if(!P.prc&&yd<10&&kk.hang>3&&rnd()<.6){G.nl=clamp(lx,11,109);G.msg=`Punt downed at the ${yl(G.nl)}!`}
+   else if(!P.prc&&kk.hang>=NF(4.2,3.4)&&rnd()<NF(.3,.5)){G.nl=clamp(lx,11,109);G.msg=`Fair catch at the ${yl(G.nl)}.`}
    else{lg(`${side}: ${kname} punts ${Math.round(kk.G0*kk.fo-14)} yards.`);mo(u,-3);return kReturn(lx,kk.ly,kk.hang)}}
   lg(`${side}: ${kname} punts ${Math.round(kk.G0*kk.fo-14)} yards. ${G.msg}`);mo(u,-3);sx('whistle');G.phase='post';G.pt=2;save();ui();return}
  // field goal / extra point: did it clear the bar between the uprights?
@@ -128,8 +128,10 @@ function kCam(){const kk=P.kk,b=P.b,d=G.dir,w=Math.min(240,W*.3),h=w*.64,x0=W-w-
  X.fillStyle='#8b5a2b';X.beginPath();X.ellipse(q[0],q[1],r,r*.7,0,0,7);X.fill();X.restore();
  X.strokeStyle='#e9e3cf';X.lineWidth=2;X.strokeRect(x0,y0,w,h);X.fillStyle='#000a';X.fillRect(x0,y0,62,15);X.fillStyle='#fff';X.font='bold 10px sans-serif';X.textAlign='left';X.fillText('KICK CAM',x0+5,y0+11)}
 // ---------- onside kicks ----------
+// time to onside: behind by one score with 2:30 or less left, or by two or more scores with 5:30 or less
+function koLate(lead){return G.q>=4&&lead<0&&lead>=-16&&(G.clk<=150||(lead<-8&&G.clk<=330))}
 {const _sk=startKick;startKick=function(kind,kt,spot){
- if(kind=='ko'&&G&&G.live&&feat('fakes')&&!G.koOK){const lead=kt=='U'?G.sc[0]-G.sc[1]:G.sc[1]-G.sc[0],late=G.q>=4&&G.clk<300&&lead<0&&lead>=-16;
+ if(kind=='ko'&&G&&G.live&&feat('fakes')&&!G.koOK){const lead=kt=='U'?G.sc[0]-G.sc[1]:G.sc[1]-G.sc[0],late=koLate(lead);
   if(kt=='U'&&!CAR()&&lead<0){G.ch={k:'ko',a:[kind,kt,spot]};G.phase='pre';G.run=false;G.msg='Kickoff. Kick it deep, or try an onside kick?';ui();return}
   if(kt=='C'&&late&&rnd()<.25+.7*IQ())return onside('C');
   if(kt=='U'&&CAR()&&late)return onside('U')}

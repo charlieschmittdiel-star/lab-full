@@ -19,9 +19,7 @@ function coachPlay(){const k=Object.keys(allP()),has=n=>allP()[n],lead=G.sc[0]-G
  if(G.ytg<=2)return pick(rnd()<.7?runs:pass);if(G.down>=3&&G.ytg>=7)return pick(pass);
  const runP=pos=='RB'?.6:pos=='WR'||pos=='TE'?.3:.45;return pick(rnd()<runP?runs:pass)}
 function coachDef(){const pick=a=>a[rnd()*a.length|0];if(G.ytg>=8)return pick(['Cover 3','Cover 2 Zone','Man Free']);if(G.ytg<=3)return pick(['Blitz','Man Free','Cover 3']);return pick(Object.keys(DPRE))}
-function coach4th(){const d=G.dir,dg=((d>0?110:10)-P.L)*d,k=kickerOf('U'),rg=40+(k.str-60)*.4,lead=G.sc[0]-G.sc[1];
- if(G.q>=4&&lead<0&&G.clk<=240&&!(dg+17<=rg+4&&lead>=-3&&G.clk<=40))return false;
- if(dg+17<=rg+4){doFG();return true}if((G.ytg<=1&&dg<=65)||(G.ytg<=2&&dg<=40))return false;doPunt();return true}
+function coach4th(){return k4Do(k4Plain('U',1))}
 function coachChoice(){if(!G.ch)return;if(G.ch.k=='tb')return chTb();const lead=G.sc[0]-G.sc[1];if(G.q>=4&&[-2,-5,-10,1,5,-9].includes(lead))return chTwo();chXp()}
 // ----- auto-play while your unit is off the field -----
 function autoTick(dt){if(!G.live)return;if(G.ch){coachChoice();return}

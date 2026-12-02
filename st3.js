@@ -70,19 +70,25 @@ function st4th(side){const d=G.dir,y=clamp(((P.L-(d>0?10:110))*d),1,99),ytg=G.yt
  const pn=pun(g0,7,7),pp=pun(g0*.72,5,2),usePooch=y>=45&&pp.ev>pn.ev+.05,pu=usePooch?pp:pn,tb=pu.tbp>.5,oppP=pu.op;
  const V={go:pc*(goal?6.35:stEP(Math.min(99,y+ytg+1.5)))-(1-pc)*stEP(100-y),fg:pf*(3-stEP(25))-(1-pf)*stEP(Math.max(20,107-y)),punt:pu.ev};
  let why='';const late=G.q>=4?clamp((360-G.clk)/360,0,1):0,endH=G.q==2&&G.clk<=20;
- if(y>62)V.punt-=.6+(y-62)*.06;                        // punting from close in gives up too much
+ if(y>62)V.punt=-99;                                   // never punt from inside their 38: it gives up too much
  if(pf<.08)V.fg=-99;
- if(endH){V.punt-=2;if(!goal)V.go-=.8;if(pf>=.2)why='Points before the half.'}
- if(G.q>=4&&lead<0){const need=-lead;V.punt-=late*(need>3?4:2.5);if(need>3){if(V.fg>-90)V.fg-=late*pf*3}else if(V.fg>-90)V.fg+=late*1.6*pf;if(late>.3)why=need>3?(need>8?`You're down ${need}: you need scores and the ball.`:`You're down ${need}: a field goal isn't enough.`):`A field goal ${need==3?'ties it':'takes the lead'}.`}
+ // end of the half: the other team gets no time either way, so only points count. A first down is only worth the
+ // kick (or shot) it sets up; with the clock at zero it's one play for the end zone.
+ if(endH){const last=G.clk<=8,pf2=stFGp(side,Math.round(100-Math.min(99,y+ytg)+17)),shot=Math.max(0,(55-(100-y))/55)*.9;
+  V.go=goal?pc*6.35:last?shot:pc*Math.max(3*pf2,.4);if(V.fg>-90)V.fg=pf*3;V.punt=y>62?-99:-.3;if(pf>=.2)why='Points before the half.'}
+ if(G.q>=4&&lead<0){const need=-lead;V.punt-=late*(need>3?4:2.5);if(need>3){if(V.fg>-90)V.fg-=late*pf*(need>8?2:5)}else if(V.fg>-90)V.fg+=late*1.6*pf;if(late>.3)why=need>3?(need>8?`You're down ${need}: you need scores and the ball.`:`You're down ${need}: a field goal isn't enough.`):`A field goal ${need==3?'ties it':'takes the lead'}.`}
  if(G.q>=4&&lead>0){V.punt+=late*1.1;if(ytg>1)V.go-=late*1.1;if(V.fg>-90&&lead<=8)V.fg+=late*.7*pf;if(late>.3)why='Protect the lead.'}
- if(G.q>=4&&G.clk<=8){if(lead<0&&-lead<=3&&pf>.04){V.fg=9;why='Last play: kick it.'}else if(lead<0){V.fg=-99;V.punt=-99;why='Last play: you need a touchdown.'}}
- // going for it has to be clearly better (a coin flip goes to the kick), unless the clock says otherwise
- let best=V.fg>V.punt?'fg':'punt';const marg=late>.3||endH?0:.15+(y<25?.6:y<40?.3:0)+(best=='fg'&&pf>.8&&ytg>=3?.5:0);if(V.go>V[best]+marg)best='go';
+ if(G.q>=4&&G.clk<=8){if(lead<=0&&-lead<=3&&pf>.04){V.fg=9;why=lead<0?'Last play: kick it.':'Last play: kick it to win.'}else if(lead<0){V.fg=-99;V.punt=-99;why='Last play: you need a touchdown.'}}
+ // going for it has to be clearly better (a coin flip goes to the kick), unless you're behind late. Ahead late, it has
+ // to be even more clearly better (a stop gives them the ball close in).
+ let best=V.fg>V.punt?'fg':'punt';if(V[best]<=-90)best='go';
+ const marg=late>.3&&lead<0?0:endH?.2:.15+(y<25?.6:y<40?.3:0)+(best=='fg'&&pf>.8&&ytg>=3?.5:0)+(lead>0?late*.8:0);if(best!='go'&&V.go>V[best]+marg)best='go';
  const pooch=best=='punt'&&usePooch;
  return{V,best,pc,fd,pf,oppP,tb,y,why,pooch,goal}}
 function st4Why(m,k){const pct=v=>Math.round(v*100)+'%';
  if(k=='go')return`${m.goal?'4th & goal':'4th & '+G.ytg}: converts about ${pct(m.pc)}`;
  if(k=='fg')return m.V.fg<-90?`${m.fd}-yard field goal: out of range`:`${m.fd}-yard field goal: about ${pct(m.pf)}`;
+ if(m.V.punt<-90)return m.y>62?'Too close to punt: it gives the ball away':'Not now: you need points';
  return m.tb?'Likely a touchback (their 20)':`They'd start around their ${Math.round(m.oppP)}`}
 const ST4N={go:'Go for it',fg:'Field goal',punt:'Punt'};
 
@@ -104,7 +110,7 @@ function stRetSug(recv,kind){const kt=recv=='U'?'C':'U',s=stCovSides(kt,kind),L=
  const f=v=>Math.round(v),why=best=='Return Left'?`their coverage is slowest on your left${kind=='ko'&&s[0]<75?' (their linemen)':''}: speed ${f(s[0])} vs ${f(s[2])} on the right`:best=='Return Right'?`their coverage is slowest on your right${kind=='ko'&&s[2]<75?' (their linemen)':''}: speed ${f(s[2])} vs ${f(s[0])} on the left`:
   best=='Wedge'?`their coverage is even (speed ${f(s[0])} / ${f(s[2])}): hit it straight up the middle`:best=='Fair Catch'?'protect the lead: no fumbles':kind=='punt'?'punt returns are short: take what the middle gives you':`their coverage is even across the field (${f(s[0])} / ${f(s[1])} / ${f(s[2])})`;
  return{n:best,why}}
-function stKickSug(kt){const lead=kt=='U'?G.sc[0]-G.sc[1]:G.sc[1]-G.sc[0],late=G.q>=4&&G.clk<300&&lead<0&&lead>=-16,rt=lineup(stTid(kt=='U'?'C':'U')).O[5],rs=rt?rt.sk.spd:75,all=SK_ALL();
+function stKickSug(kt){const lead=kt=='U'?G.sc[0]-G.sc[1]:G.sc[1]-G.sc[0],late=typeof koLate=='function'?koLate(lead):G.q>=4&&G.clk<300&&lead<0&&lead>=-16,rt=lineup(stTid(kt=='U'?'C':'U')).O[5],rs=rt?rt.sk.spd:75,all=SK_ALL();
  if(late&&all.Onside)return{n:'Onside',why:`you're down ${-lead} late: you need the ball back`};
  if((G.q==2||G.q>=4)&&G.clk<=25&&lead>=0)return{n:'Squib',why:'little time left: don\'t give them a big return'};
  if(rs>=90&&G.q>=4&&lead>0&&lead<=8)return{n:'Squib',why:`their returner is fast (${rs} speed): keep it out of his hands`};
@@ -211,10 +217,10 @@ function stLaneDraw(){const rp=P&&P.stR;if(!rp||rp.side!='U'||rp.done||!rp.pl.la
 // ---------- punts: your return call, fair catch call, pooch punts ----------
 {const _ks=kickStart;kickStart=function(kind,...a){const rc=G&&G.poss=='C'&&kind=='punt'?G.rcall:null,po=G&&G.pooch;G.pooch=0;const r=_ks(kind,...a);
  try{if(P&&P.kk&&kind=='punt'){if(po)P.kk.pooch=1;G.rcPunt=rc||null;const pl=rc&&SR_ALL()[rc];if(pl&&pl.fc)P.kk.fcCall=1;if(rc&&G.poss=='C'&&stRetOn()&&!pl.fc)G.msg=`${rc} is set. Field it and follow the lane.`;if(po&&G.poss=='U')G.msg='Pooch punt: high and short to pin them deep.';ui()}}catch(e){console.error(e)}return r}}
-{const _kl=kLaunch;kLaunch=function(...a){const r=_kl.apply(this,a);try{const kk=P.kk;if(kk&&kk.kind=='punt'&&kk.pooch){const d=G.dir;kk.G0*=.72;kk.hang=Math.min(5.6,kk.hang+1.1);kk.lat*=.7;
+{const _kl=kLaunch;kLaunch=function(...a){const r=_kl.apply(this,a);try{const kk=P.kk;if(kk&&kk.kind=='punt'&&kk.pooch){const d=G.dir,dg=((d>0?110:10)-P.L)*d;kk.G0=kk.u?kk.G0*.72:Math.min(kk.G0,dg+14-9+gauss()*2.5);kk.hang=Math.min(5.6,kk.hang+1.1);kk.lat*=.7;
   const fo=kk.lat>0?(53.1-26.5)/kk.lat:kk.lat<0?(.2-26.5)/kk.lat:9;kk.fo=fo<1?fo:1;kk.lx=kk.kx+d*kk.G0*kk.fo;kk.ly=26.5+kk.lat*kk.fo;kk.T=(.9+.42*kk.hang)*Math.max(.5,kk.fo)}}catch(e){console.error(e)}return r}}
-{const _kr=kReturn;kReturn=function(lx,ly,hang){try{const kk=P&&P.kk;if(kk&&kk.fcCall&&kk.kind=='punt'){const d=G.dir,rg=d>0?110:10;G.rcPunt=null;G.next='flip';G.nl=clamp(lx,11,109);G.msg=`Fair catch at the ${Math.round(Math.abs(lx-rg))}.`;
-  if(typeof xLog=='function')xLog(`${tAbbr(R.lg.t[0].n)}: fair catch at the ${Math.round(Math.abs(lx-rg))}.`);G.phase='post';G.pt=2;save();ui();return}}catch(e){console.error(e)}return _kr(lx,ly,hang)}}
+{const _kr=kReturn;kReturn=function(lx,ly,hang){try{const kk=P&&P.kk;if(kk&&kk.fcCall&&kk.kind=='punt'){const d=G.dir,rg=d>0?110:10;G.rcPunt=null;G.next='flip';G.nl=clamp(lx,11,109);G.msg=`Fair catch at the ${Math.round(Math.abs(G.nl-rg))}.`;
+  if(typeof xLog=='function')xLog(`${tAbbr(R.lg.t[0].n)}: fair catch at the ${Math.round(Math.abs(G.nl-rg))}.`);G.phase='post';G.pt=2;save();ui();return}}catch(e){console.error(e)}return _kr(lx,ly,hang)}}
 // a CPU punt from close range is a pooch (the smarter the CPU, the more often)
 {const _dp=doPunt;doPunt=function(...a){try{if(G&&G.poss=='C'&&feat('stcoach')&&!G.pooch&&P){const d=G.dir,y=((P.L-(d>0?10:110))*d);if(y>=50&&y<=67&&rnd()<.3+.6*IQ())G.pooch=1}}catch(e){}return _dp.apply(this,a)}}
 
