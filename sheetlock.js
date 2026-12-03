@@ -10,7 +10,7 @@
 //            (This switch lives here instead of on the Game features page, because players could flip it there.)
 //   SL_DAYS  How often, when the computer is online, the game quietly re-asks the Sheet, so a code you turn
 //            off stops working. Without internet the game keeps playing.
-const SL_URL='',SL_ON=1,SL_DAYS=3;
+const SL_URL='https://script.google.com/macros/s/AKfycbzQ4E_yQI_UtDGZhnknIQFYyJVpbQp8HSe9c7G3wWunUNAgZ3JwPrgPQMLojb92x-8C/exec',SL_ON=1,SL_DAYS=3;
 // ===================================================================================
 
 const SL_A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
