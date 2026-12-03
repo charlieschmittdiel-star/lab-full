@@ -252,3 +252,4 @@ body.desk #plays [data-a="to"]::before{content:"Y";padding:2px 5px}
 #fcb{position:absolute;left:50%;bottom:74px;transform:translateX(-50%);z-index:6;display:none;background:#ffd84d;color:#0b1626;border:2px solid #0b1626;border-radius:10px;padding:10px 22px;font:800 16px "Trebuchet MS",sans-serif;box-shadow:0 4px 14px #000a;cursor:pointer}
 #fcb.on{background:#16a34a;color:#fff;border-color:#fff}
 #fcb:hover{filter:brightness(1.08)}
+#plays .noaud,#pb .noaud{opacity:.35}
