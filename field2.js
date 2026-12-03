@@ -164,10 +164,13 @@ function hlUI(){VW.page='hl';const a=hlLoad();modal(`${nav()}<h1>Highlights</h1>
 [NAVF,NAVC].forEach(a=>{const i=a.findIndex(x=>x[0]=='box');if(!a.some(x=>x[0]=='hl'))a.splice(i+1,0,['hl','hlUI()','Highlights'])});
 // ---------- stadium upgrades, rivalry banner, big-hit text ----------
 {const _df=drawField;drawField=function(){_df();try{fStadium()}catch(e){}}}
+// the scrolling ribbon board along the wall (the sideline benches move it up onto their own wall)
+function fLv(){return G&&G.live&&feat('stadium')&&feat('fin')&&R.fin&&G.home=='U'?R.fin.bud.fac:0}
+function fRibbon(y){const ab=n=>tAbbr(n);X.fillStyle='#0b0f17';X.fillRect(0,y,W,9);X.fillStyle=TEAM.U.j;const t=(performance.now()/40)%160;X.font='bold 8px sans-serif';for(let x=-t;x<W;x+=160)X.fillText(ab(R.lg.t[0].n)+' ★ GO '+ab(R.lg.t[0].n).slice(0,8),x,y+7)}
 function fStadium(){if(!G||!G.live)return;const lv=feat('stadium')&&feat('fin')&&R.fin&&G.home=='U'?R.fin.bud.fac:0,ab=n=>tAbbr(n);
- if(lv>=3){[W*.2,W*.8].forEach(cx=>{const y0=88;X.fillStyle='#0b0f17';X.fillRect(cx-62,y0,124,46);X.strokeStyle='#475569';X.lineWidth=2;X.strokeRect(cx-62,y0,124,46);X.fillStyle=TEAM.U.j;X.fillRect(cx-58,y0+3,116,11);
+ if(lv>=3){[W*.2,W*.8].forEach(cx=>{const y0=50;X.fillStyle='#0b0f17';X.fillRect(cx-62,y0,124,46);X.strokeStyle='#475569';X.lineWidth=2;X.strokeRect(cx-62,y0,124,46);X.fillStyle=TEAM.U.j;X.fillRect(cx-58,y0+3,116,11);
   X.fillStyle='#fff';X.font='bold 10px sans-serif';X.textAlign='center';X.fillText(ab(R.lg.t[0].n),cx,y0+12);X.font='bold 17px "Trebuchet MS",sans-serif';X.fillStyle='#ffd84d';X.fillText(`${G.sc[0]} - ${G.sc[1]}`,cx,y0+32);X.font='9px sans-serif';X.fillStyle='#cbd5e1';X.fillText(`${G.q>=5?'OT':'Q'+G.q} ${xClk()}`,cx,y0+43)});X.textAlign='left'}
- if(lv>=2){X.fillStyle='#0b0f17';X.fillRect(0,TOP-13,W,9);X.fillStyle=TEAM.U.j;const t=(performance.now()/40)%160;X.font='bold 8px sans-serif';for(let x=-t;x<W;x+=160)X.fillText(ab(R.lg.t[0].n)+' ★ GO '+ab(R.lg.t[0].n).slice(0,8),x,TOP-6)}
+ if(lv>=2&&!(typeof bchOn=='function'&&bchOn()))fRibbon(TOP-13)
  if(lv>=4){const n=Math.min(6,(R.dyn||[]).filter(s=>s.champ).length+1);for(let i=0;i<n;i++){const x=W*.32+i*26;X.fillStyle=i==n-1?TEAM.U.st:TEAM.U.j;X.beginPath();X.moveTo(x,0);X.lineTo(x+18,0);X.lineTo(x+18,26);X.lineTo(x+9,20);X.lineTo(x,26);X.closePath();X.fill()}}
  if(feat('riv')&&R.riv&&(R.riv[G.opp.i]||0)>=8){X.fillStyle='#ef4444';X.font='bold 14px "Trebuchet MS",sans-serif';X.textAlign='center';X.fillText('★ RIVALRY GAME ★',W/2,TOP-30);X.textAlign='left'}}
 {const _dr=draw;draw=function(){_dr();try{fOverlay()}catch(e){}}}

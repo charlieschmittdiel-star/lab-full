@@ -160,11 +160,11 @@ function pedraw(){if(!peCv)return;const g=peCv.getContext('2d');g.setTransform(2
   if(q[3]>=0&&FDX[q[3]]!=null){const ax=X(q[1]),ay=Y(q[0]),bx=X(FDY[q[3]]),by=Y(FDX[q[3]]),an=Math.atan2(by-ay,bx-ax),ex=bx-Math.cos(an)*9,ey=by-Math.sin(an)*9;g.strokeStyle=s?'#ffd84d':'#fca5a5';g.lineWidth=2.4;g.beginPath();g.moveTo(ax,ay);g.lineTo(ex,ey);g.stroke();
    g.beginPath();g.moveTo(ex-Math.sin(an)*7,ey+Math.cos(an)*7);g.lineTo(ex+Math.sin(an)*7,ey-Math.cos(an)*7);g.stroke()}
   if(q[4]&&q[4].length){const pts=[[q[0],q[1]]].concat(q[4].map(w=>[q[0]+Math.min(w[0],-.5-q[0]),q[1]+w[1]]));arrow(pts,0,'#ff9f43',2.6,[3,5])}
-  const s0=peStart(q);if(q[2].length&&(i<6||pl.run)&&!(pl.run&&i==ho&&!tr)){const pts=[s0].concat(q[2].map(w=>[s0[0]+w[0],s0[1]+w[1]]));arrow(pts,0,s?'#ffd84d':'#ffffffe6',s?3.4:2.6);
+  const s0=peStart(q);if(q[2].length&&(i<6||pl.run)&&!(pl.run&&i==ho&&!tr&&!(typeof pe2NoHo=='function'&&pe2NoHo(pl)))){const pts=[s0].concat(q[2].map(w=>[s0[0]+w[0],s0[1]+w[1]]));arrow(pts,0,s?'#ffd84d':'#ffffffe6',s?3.4:2.6);
    if(s)q[2].forEach(w=>{g.fillStyle='#0b1410';g.strokeStyle='#ffd84d';g.lineWidth=2;g.beginPath();g.arc(X(s0[1]+w[1]),Y(s0[0]+w[0]),4.5,0,7);g.fill();g.stroke()})}
   if(s&&q[4])q[4].forEach(w=>{g.fillStyle='#0b1410';g.strokeStyle='#ff9f43';g.lineWidth=2;g.beginPath();g.arc(X(q[1]+w[1]),Y(q[0]+Math.min(w[0],-.5-q[0])),4.5,0,7);g.fill();g.stroke()})});
  // run: the handoff path
- if(pl.run&&pl.p[ho]&&pl.p[0]){const q=pl.p[0],r=pl.p[ho],s0=peStart(r);arrow([[s0[0],s0[1]],[-3.5,26.5+(s0[1]-26.5)*.25],[3,26.5+(s0[1]>26.5?3:-3)],[8,26.5+(s0[1]>26.5?5:-5)]],0,'#7dd3fc',3,[10,5]);
+ if(pl.run&&pl.p[ho]&&pl.p[0]&&!(typeof pe2NoHo=='function'&&pe2NoHo(pl))){const q=pl.p[0],r=pl.p[ho],s0=peStart(r);arrow([[s0[0],s0[1]],[-3.5,26.5+(s0[1]-26.5)*.25],[3,26.5+(s0[1]>26.5?3:-3)],[8,26.5+(s0[1]>26.5?5:-5)]],0,'#7dd3fc',3,[10,5]);
   g.fillStyle='#7dd3fc';g.font='bold 10px sans-serif';g.textAlign='center';g.fillText('HANDOFF',X(26.5+(s0[1]>26.5?7:-7)),Y(8)-6)}
  // trick play markers
  const tag=(i,t)=>{const q=pl.p[i];if(!q)return;const sx=X(q[1]),sy=Y(q[0])+22;g.font='bold 9px sans-serif';const w=g.measureText(t).width+10;g.fillStyle='#a855f7';g.beginPath();g.roundRect?g.roundRect(sx-w/2,sy-9,w,13,6):g.rect(sx-w/2,sy-9,w,13);g.fill();g.fillStyle='#fff';g.textAlign='center';g.fillText(t,sx,sy+1)};
