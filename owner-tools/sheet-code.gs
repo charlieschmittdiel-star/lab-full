@@ -12,6 +12,12 @@
  *   Status        "active" or "off". Set to "off" to cancel a code.
  *   Devices used  filled in by the game. Clear this cell to let a buyer start over on new computers.
  *   First used / Last checked / Checks / Notes   for your records
+ *
+ * BACKUP CHECK for computers that block Google scripts:
+ *   Run "Set up backup check" once (menu, or pick setupBackup in the editor and press Run).
+ *   It makes a second, separate Sheet called "Game codes - public check list" that anyone with the link can VIEW.
+ *   That Sheet holds only scrambled fingerprints of your codes (never the codes, never names), so it's safe to be public.
+ *   It updates by itself when you make, turn off or edit codes.
  */
 
 var TAB = 'Codes';
@@ -28,6 +34,7 @@ function onOpen() {
     .addItem('Reset devices for the selected code', 'resetDevices')
     .addSeparator()
     .addItem('Set up this sheet', 'setup')
+    .addItem('Set up backup check', 'setupBackup')
     .addToUi();
 }
 
@@ -134,6 +141,7 @@ function addCode_(sh, name, limit) {
   sh.getRange('A:A').setNumberFormat('@'); // keep codes as plain text
   var code = newCode_(sh);
   sh.appendRow([code, name, limit, 'active', '', '', '', 0, '']);
+  try { syncPublic(); } catch (e) {}
   return code;
 }
 
@@ -146,5 +154,63 @@ function setSelected_(col, value, done) {
     return;
   }
   sh.getRange(row, col).setValue(value);
+  try { syncPublic(); } catch (e) {}
   ui.alert(sh.getRange(row, 1).getValue() + ' (' + sh.getRange(row, 2).getValue() + '): ' + done);
+}
+
+// ---------- backup check (public list of fingerprints) ----------
+var PUB_KEY = 'PUBLIC_SHEET_ID';
+
+// a one-way scramble of a code. The game can check a typed code against it, but nobody can turn it back into the code.
+function fingerprint_(code) {
+  var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'GLAB1:' + clean_(code), Utilities.Charset.UTF_8);
+  return b.map(function (x) { return ('0' + ((x + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+
+function pubSheet_() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty(PUB_KEY);
+  if (id) { try { return SpreadsheetApp.openById(id); } catch (e) {} }
+  var ss = SpreadsheetApp.create('Game codes - public check list');
+  DriveApp.getFileById(ss.getId()).setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW);
+  props.setProperty(PUB_KEY, ss.getId());
+  return ss;
+}
+
+// copy every code's fingerprint and on/off status to the public list
+function syncPublic() {
+  var sh = tab_(), last = sh.getLastRow(), out = [['Fingerprint', 'Status']];
+  if (last >= 2) sh.getRange(2, 1, last - 1, 4).getValues().forEach(function (r) {
+    if (clean_(r[0]).length !== 12) return;
+    var st = String(r[3] || '').trim().toLowerCase();
+    out.push([fingerprint_(r[0]), (!st || st === 'active' || st === 'on') ? 'active' : 'off']);
+  });
+  var pub = pubSheet_().getSheets()[0];
+  pub.clearContents();
+  pub.getRange(1, 1, out.length, 2).setValues(out);
+  return pubSheet_().getId();
+}
+
+function setupBackup() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'syncPublic'; });
+  if (!has) ScriptApp.newTrigger('syncPublic').forSpreadsheet(ss).onEdit().create(); // re-sync when you edit the Codes tab by hand
+  var id = syncPublic();
+  var msg = 'Backup check is ready.\n\nPublic list ID (send this to Claude, or paste it into SL_PUB in sheetlock.js):\n\n' + id;
+  Logger.log(msg);
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) {}
+}
+
+// ---------- phone helpers (run these from the editor: pick the name next to Debug, then press Run) ----------
+function phoneSetup() {
+  var sh = tab_();
+  var rule = SpreadsheetApp.newDataValidation().requireValueInList(['active', 'off'], true).setAllowInvalid(false).build();
+  sh.getRange(2, 4, 999, 1).setDataValidation(rule);
+  if (sh.getLastRow() < 2) Logger.log('YOUR OWNER CODE: ' + addCode_(sh, 'You (owner)', 3));
+  else Logger.log('Already set up. Your codes are on the Codes tab.');
+}
+
+function phoneNewCode() {
+  var NAME = 'Buyer name here';   // <- change this to the buyer's name each time
+  Logger.log('Code for ' + NAME + ': ' + addCode_(tab_(), NAME, DEFAULT_LIMIT));
 }

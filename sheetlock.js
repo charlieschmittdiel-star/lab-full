@@ -10,6 +10,11 @@
 //            (This switch lives here instead of on the Game features page, because players could flip it there.)
 //   SL_DAYS  How often, when the computer is online, the game quietly re-asks the Sheet, so a code you turn
 //            off stops working. Without internet the game keeps playing.
+//   SL_PUB   Backup for computers that block Google scripts: the ID of the "Game codes - public check list" Sheet
+//            (made by "Set up backup check" in your codes Sheet). It holds only scrambled fingerprints of the codes.
+//            Codes checked this way still unlock and can still be turned off, but the device limit can't be counted.
+//            Leave it empty ('') to have no backup.
+const SL_PUB='';
 const SL_URL='https://script.google.com/macros/s/AKfycbzQ4E_yQI_UtDGZhnknIQFYyJVpbQp8HSe9c7G3wWunUNAgZ3JwPrgPQMLojb92x-8C/exec',SL_ON=1,SL_DAYS=3;
 // ===================================================================================
 
@@ -33,7 +38,31 @@ function slAsk(code,dev){const q=SL_URL+(SL_URL.includes('?')?'&':'?')+'code='+e
  const viaScript=()=>new Promise((res,rej)=>{const cb='__slcb'+Math.floor(Math.random()*1e9),s=document.createElement('script');let done=0;
   const end=(ok,v)=>{if(done)return;done=1;clearTimeout(to);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove();ok?res(tidy(v)):rej(v)};
   const to=setTimeout(()=>end(0,'timeout'),15000);window[cb]=v=>end(1,v);s.onerror=()=>end(0,'net');s.src=q+'&cb='+cb;document.head.appendChild(s)});
- return viaFetch().catch(()=>viaScript()).catch(()=>({ok:false,why:'net'}))}
+ return viaFetch().catch(()=>viaScript()).catch(()=>slPub(code)).catch(()=>({ok:false,why:'net'}))}
+
+// ---- backup check: read the public fingerprint list straight from Google Sheets ----
+function slSha(str){const b=new TextEncoder().encode(str);const hex=a=>Array.from(new Uint8Array(a)).map(x=>x.toString(16).padStart(2,'0')).join('');
+ try{if(window.crypto&&crypto.subtle&&crypto.subtle.digest)return crypto.subtle.digest('SHA-256',b).then(hex).catch(()=>slSha2(b))}catch(e){}return Promise.resolve(slSha2(b))}
+function slSha2(b){const K=[],H=[];let n=2,c=0;const fr=x=>(x-Math.floor(x))*4294967296|0;
+ while(c<64){let p=1;for(let i=2;i*i<=n;i++)if(n%i==0){p=0;break}if(p){if(c<8)H[c]=fr(Math.pow(n,1/2));K[c++]=fr(Math.pow(n,1/3))}n++}
+ const l=b.length,m=new Uint8Array(((l+9+63)>>6)<<6);m.set(b);m[l]=0x80;const dv=new DataView(m.buffer);dv.setUint32(m.length-4,l*8);dv.setUint32(m.length-8,Math.floor(l/536870912));
+ const w=new Int32Array(64),r=(x,k)=>(x>>>k)|(x<<(32-k));
+ for(let o=0;o<m.length;o+=64){for(let i=0;i<16;i++)w[i]=dv.getInt32(o+i*4);
+  for(let i=16;i<64;i++){const a=w[i-15],d=w[i-2];w[i]=(w[i-16]+(r(a,7)^r(a,18)^(a>>>3))+w[i-7]+(r(d,17)^r(d,19)^(d>>>10)))|0}
+  let[A,B,C,D,E,F,G,Hh]=H;for(let i=0;i<64;i++){const t1=(Hh+(r(E,6)^r(E,11)^r(E,25))+((E&F)^(~E&G))+K[i]+w[i])|0,t2=((r(A,2)^r(A,13)^r(A,22))+((A&B)^(A&C)^(B&C)))|0;Hh=G;G=F;F=E;E=(D+t1)|0;D=C;C=B;B=A;A=(t1+t2)|0}
+  H[0]=(H[0]+A)|0;H[1]=(H[1]+B)|0;H[2]=(H[2]+C)|0;H[3]=(H[3]+D)|0;H[4]=(H[4]+E)|0;H[5]=(H[5]+F)|0;H[6]=(H[6]+G)|0;H[7]=(H[7]+Hh)|0}
+ return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
+// fetch the list (as a script, so it works from a downloaded copy too) and look for this code's fingerprint
+function slPub(code){if(!/^[\w-]{20,}$/.test(SL_PUB))return Promise.reject('nopub');
+ const list=new Promise((res,rej)=>{const cb='__slpb'+Math.floor(Math.random()*1e9),s=document.createElement('script');let done=0;
+  const end=(ok,v)=>{if(done)return;done=1;clearTimeout(to);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove();ok?res(v):rej(v)};
+  const to=setTimeout(()=>end(0,'timeout'),12000);window[cb]=v=>end(1,v);s.onerror=()=>end(0,'net');
+  s.src='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(SL_PUB)+'/gviz/tq?tqx=out:json;responseHandler:'+cb+'&headers=1&t='+Date.now();document.head.appendChild(s)});
+ return Promise.all([list,slSha('GLAB1:'+slClean(code))]).then(([d,fp])=>{
+  if(!d||d.status=='error'||!d.table)throw 'bad list';
+  for(const row of d.table.rows||[]){const c=row&&row.c||[],f=String(c[0]&&c[0].v||'').trim().toLowerCase();if(f!==fp)continue;
+   const st=String(c[1]&&c[1].v||'').trim().toLowerCase();return st&&st!='active'&&st!='on'?{ok:false,why:'off'}:{ok:true,name:'',via:'list'}}
+  return {ok:false,why:'bad'}})}
 
 const SL_MSG={bad:'That code doesn\'t work. Check it and try again.',off:'This code has been turned off. Ask the person who gave you the game.',
  full:'This code is already being used on its limit of computers. Ask the person who gave you the game to reset it.',
