@@ -14,7 +14,7 @@
 //            (made by "Set up backup check" in your codes Sheet). It holds only scrambled fingerprints of the codes.
 //            Codes checked this way still unlock and can still be turned off, but the device limit can't be counted.
 //            Leave it empty ('') to have no backup.
-const SL_PUB='';
+const SL_PUB='1XzI_ygdTkwhZtA9ZhrnI2KPvQXnFqTLSx_UJ_uG3KzI';
 const SL_URL='https://script.google.com/macros/s/AKfycbzQ4E_yQI_UtDGZhnknIQFYyJVpbQp8HSe9c7G3wWunUNAgZ3JwPrgPQMLojb92x-8C/exec',SL_ON=1,SL_DAYS=3;
 // ===================================================================================
 
