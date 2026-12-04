@@ -12,7 +12,7 @@ const FCATS=[
  ['kick','Kicking & special teams','kick fakes ko2 kfly kofc stplays stbook stret stcoach stdes'],
  ['book','Playbook & coaching','form plays2 tags ed2 trick2 plays3 coach2'],
  ['cpu','Smarter CPU','cpuadj cpu2m cputrick'],
- ['cam','Cameras & replay','pcam3 pcam1 pcfov pcthrow pchead pctrans fgcam cam2 replay rpc slowmo'],
+ ['cam','Cameras & replay','pcam3 pcam1 pcfov pcthrow pchead pctilt pctrans fgcam cam2 replay rpc slowmo'],
  ['look','Graphics & animation','celeb unif names night stadium stad2 faces model2 photos run2 cel2 side2 pre2 lw2 dirt crowd2 fieldv field3 ballfx wx2 catchanim tkanim thanim ctanim tired'],
  ['tv','Sound & TV','sound sound2 noise voice pbp lower hl intro postgame gstats drivec pcard'],
  ['office','Front office','fin morale owner offers neg fa1 scoutp camp plan dev2 dnd'],
