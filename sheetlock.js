@@ -38,7 +38,7 @@ function slAsk(code,dev){const q=SL_URL+(SL_URL.includes('?')?'&':'?')+'code='+e
  const viaScript=()=>new Promise((res,rej)=>{const cb='__slcb'+Math.floor(Math.random()*1e9),s=document.createElement('script');let done=0;
   const end=(ok,v)=>{if(done)return;done=1;clearTimeout(to);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove();ok?res(tidy(v)):rej(v)};
   const to=setTimeout(()=>end(0,'timeout'),15000);window[cb]=v=>end(1,v);s.onerror=()=>end(0,'net');s.src=q+'&cb='+cb;document.head.appendChild(s)});
- return viaFetch().catch(()=>viaScript()).catch(()=>slPub(code)).catch(()=>({ok:false,why:'net'}))}
+ slWhy='';return viaFetch().catch(()=>viaScript()).catch(()=>slPub(code)).catch(()=>({ok:false,why:'net'}))}
 
 // ---- backup check: read the public fingerprint list straight from Google Sheets ----
 function slSha(str){const b=new TextEncoder().encode(str);const hex=a=>Array.from(new Uint8Array(a)).map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -53,11 +53,19 @@ function slSha2(b){const K=[],H=[];let n=2,c=0;const fr=x=>(x-Math.floor(x))*429
   H[0]=(H[0]+A)|0;H[1]=(H[1]+B)|0;H[2]=(H[2]+C)|0;H[3]=(H[3]+D)|0;H[4]=(H[4]+E)|0;H[5]=(H[5]+F)|0;H[6]=(H[6]+G)|0;H[7]=(H[7]+Hh)|0}
  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
 // fetch the list (as a script, so it works from a downloaded copy too) and look for this code's fingerprint
-function slPub(code){if(!/^[\w-]{20,}$/.test(SL_PUB))return Promise.reject('nopub');
- const list=new Promise((res,rej)=>{const cb='__slpb'+Math.floor(Math.random()*1e9),s=document.createElement('script');let done=0;
+let slWhy='';
+function slPub(code){if(!/^[\w-]{20,}$/.test(SL_PUB)){slWhy='no list';return Promise.reject('nopub')}
+ const base='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(SL_PUB)+'/gviz/tq?headers=1&t='+Date.now();
+ // way 1: a normal web request (most browsers allow this for Google Sheets)
+ const byFetch=()=>new Promise((res,rej)=>{let done=0;const ac=typeof AbortController=='function'?new AbortController():null;const to=setTimeout(()=>{if(done)return;done=1;try{ac&&ac.abort()}catch(e){}rej('timeout')},12000);
+  fetch(base+'&tqx=out:json',{cache:'no-store',credentials:'omit',signal:ac?ac.signal:undefined}).then(x=>x.text()).then(t=>{if(done)return;done=1;clearTimeout(to);
+   const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw 'not data';res(JSON.parse(t.slice(a,b+1)))}).catch(e=>{if(done)return;done=1;clearTimeout(to);rej(e)})});
+ // way 2: load it as a script (for downloaded copies where way 1 is refused)
+ const byScript=()=>new Promise((res,rej)=>{const cb='__slpb'+Math.floor(Math.random()*1e9),s=document.createElement('script');let done=0;
   const end=(ok,v)=>{if(done)return;done=1;clearTimeout(to);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove();ok?res(v):rej(v)};
   const to=setTimeout(()=>end(0,'timeout'),12000);window[cb]=v=>end(1,v);s.onerror=()=>end(0,'net');
-  s.src='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(SL_PUB)+'/gviz/tq?tqx=out:json;responseHandler:'+cb+'&headers=1&t='+Date.now();document.head.appendChild(s)});
+  s.src=base+'&tqx=out:json;responseHandler:'+cb;document.head.appendChild(s)});
+ const list=byFetch().catch(e1=>{slWhy='list A';return byScript()}).catch(e2=>{slWhy='list A+B';throw e2});
  return Promise.all([list,slSha('GLAB1:'+slClean(code))]).then(([d,fp])=>{
   if(!d||d.status=='error'||!d.table)throw 'bad list';
   for(const row of d.table.rows||[]){const c=row&&row.c||[],f=String(c[0]&&c[0].v||'').trim().toLowerCase();if(f!==fp)continue;
@@ -83,7 +91,7 @@ function slShow(msg){if(document.getElementById('slg'))return;const[nm,lg]=slNam
  const go=()=>{const v=slClean($i.value);if(v.length!=12){$e.className='sle';$e.textContent='Codes have 12 letters and numbers, like ABCD-EFGH-JKLM.';return}
   $b.disabled=true;$b.textContent='Checking…';$e.className='sle';$e.textContent='';const dev=slDev();
   slAsk(v,dev).then(r=>{if(r.ok){slSet({c:slFmt(v),d:dev,t:Date.now(),n:String(r.name||'').slice(0,30)});$e.className='sle ok';$e.textContent='Unlocked'+(r.name?'. Enjoy, '+r.name+'!':'. Enjoy!');setTimeout(()=>d.remove(),900)}
-   else{$b.disabled=false;$b.textContent='Unlock';$e.textContent=SL_MSG[r.why]||SL_MSG.bad}})};
+   else{$b.disabled=false;$b.textContent='Unlock';$e.textContent=(SL_MSG[r.why]||SL_MSG.bad)+(r.why=='net'&&slWhy?' ('+slWhy+')':'')}})};
  $b.onclick=go;$i.addEventListener('keydown',e=>{e.stopPropagation();if(e.key=='Enter')go()});setTimeout(()=>{try{$i.focus()}catch(e){}},50)}
 
 // every so often (when online), make sure the code is still turned on in the Sheet
