@@ -18,6 +18,12 @@
  *   It makes a second, separate Sheet called "Game codes - public check list" that anyone with the link can VIEW.
  *   That Sheet holds only scrambled fingerprints of your codes (never the codes, never names), so it's safe to be public.
  *   It updates by itself when you make, turn off or edit codes.
+ *
+ * DEVICE COUNTING on computers that block Google scripts:
+ *   Run "Set up device counting" once (menu, or pick setupCounting in the editor and press Run).
+ *   It makes a small Google Form called "Game codes - unlock requests". On a blocked computer the game quietly fills it in
+ *   with the code and its device ID, this script checks it exactly like a normal unlock (fills in Devices used, dates, Checks),
+ *   and the public list tells the game "this computer is allowed" or "this code is full". Leave the form alone.
  */
 
 var TAB = 'Codes';
@@ -35,6 +41,7 @@ function onOpen() {
     .addSeparator()
     .addItem('Set up this sheet', 'setup')
     .addItem('Set up backup check', 'setupBackup')
+    .addItem('Set up device counting', 'setupCounting')
     .addToUi();
 }
 
@@ -87,7 +94,7 @@ function check_(codeIn, devIn) {
     var sh = tab_();
     var last = sh.getLastRow();
     if (last < 2) return { ok: false, why: 'bad' };
-    var rows = sh.getRange(2, 1, last - 1, HEAD.length).getValues();
+    var rows = sh.getRange(2, 1, last - 1, HEAD.length).getValues(), added = false;
     for (var i = 0; i < rows.length; i++) {
       if (clean_(rows[i][0]) !== code) continue;
       var r = rows[i], row = i + 2;
@@ -102,8 +109,10 @@ function check_(codeIn, devIn) {
         devs.push(dev);
         sh.getRange(row, 5).setValue(devs.map(function (d) { return d.slice(0, 4) + '-' + d.slice(4); }).join(', '));
         if (!r[5]) sh.getRange(row, 6).setValue(now);
+        added = true;
       }
       sh.getRange(row, 7, 1, 2).setValues([[now, (parseInt(r[7], 10) || 0) + 1]]);
+      if (added) { try { SpreadsheetApp.flush(); syncPublic(); } catch (e) {} }
       return { ok: true, name: String(r[1] || '').trim().split(/\s+/)[0], lim: limit, used: devs.length };
     }
     return { ok: false, why: 'bad' };
@@ -113,8 +122,16 @@ function check_(codeIn, devIn) {
 }
 
 // ---------- helpers ----------
+function book_() {
+  var ss = null;
+  try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) {}
+  var props = PropertiesService.getScriptProperties();
+  if (ss) { if (props.getProperty('CODES_SHEET_ID') !== ss.getId()) props.setProperty('CODES_SHEET_ID', ss.getId()); return ss; }
+  return SpreadsheetApp.openById(props.getProperty('CODES_SHEET_ID'));
+}
+
 function tab_() {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = book_();
   var sh = ss.getSheetByName(TAB) || ss.insertSheet(TAB);
   if (String(sh.getRange(1, 1).getValue()) !== 'Code') {
     sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold');
@@ -178,16 +195,22 @@ function pubSheet_() {
 }
 
 // copy every code's fingerprint and on/off status to the public list
+// a one-way scramble of code + computer, so the list can say "this computer is allowed" without showing either
+function devFingerprint_(code, dev) { return fingerprint_('D' + clean_(code) + 'X' + clean_(dev)).slice(0, 32); }
+
 function syncPublic() {
-  var sh = tab_(), last = sh.getLastRow(), out = [['Fingerprint', 'Status']];
-  if (last >= 2) sh.getRange(2, 1, last - 1, 4).getValues().forEach(function (r) {
+  var sh = tab_(), last = sh.getLastRow(), out = [['Fingerprint', 'Status', 'Devices', 'Full']];
+  if (last >= 2) sh.getRange(2, 1, last - 1, 5).getValues().forEach(function (r) {
     if (clean_(r[0]).length !== 12) return;
     var st = String(r[3] || '').trim().toLowerCase();
-    out.push([fingerprint_(r[0]), (!st || st === 'active' || st === 'on') ? 'active' : 'off']);
+    var limit = parseInt(r[2], 10); if (!(limit > 0)) limit = DEFAULT_LIMIT;
+    var devs = String(r[4] || '').split(/[\s,;]+/).map(clean_).filter(function (d) { return d.length === 8; });
+    out.push([fingerprint_(r[0]), (!st || st === 'active' || st === 'on') ? 'active' : 'off',
+      'L ' + devs.map(function (d) { return devFingerprint_(r[0], d); }).join(' '), devs.length >= limit ? 'yes' : 'no']);
   });
   var pub = pubSheet_().getSheets()[0];
   pub.clearContents();
-  pub.getRange(1, 1, out.length, 2).setValues(out);
+  pub.getRange(1, 1, out.length, 4).setNumberFormat('@').setValues(out);
   return pubSheet_().getId();
 }
 
@@ -213,4 +236,51 @@ function phoneSetup() {
 function phoneNewCode() {
   var NAME = 'Buyer name here';   // <- change this to the buyer's name each time
   Logger.log('Code for ' + NAME + ': ' + addCode_(tab_(), NAME, DEFAULT_LIMIT));
+}
+
+// ---------- device counting for blocked computers (a Google Form the game fills in) ----------
+function setupCounting() {
+  book_(); // remembers which Sheet holds your codes
+  var props = PropertiesService.getScriptProperties(), form = null, id = props.getProperty('FORM_ID');
+  if (id) { try { form = FormApp.openById(id); } catch (e) { form = null; } }
+  if (!form) {
+    form = FormApp.create('Game codes - unlock requests');
+    form.setDescription('Used by your games to count computers. Leave this form alone.');
+    form.addTextItem().setTitle('Code');
+    form.addTextItem().setTitle('Device');
+    props.setProperty('FORM_ID', form.getId());
+  }
+  try { form.setCollectEmail(false); } catch (e) {}
+  try { form.setRequireLogin(false); } catch (e) {}       // only exists on school/work accounts
+  try { form.setPublished(true); } catch (e) {}           // newer Google accounts start forms unpublished
+  try { form.setAcceptingResponses(true); } catch (e) {}
+  var has = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'onUnlockForm'; });
+  if (!has) ScriptApp.newTrigger('onUnlockForm').forForm(form).onFormSubmit().create();
+  // the backup list has to exist too
+  var hasSync = ScriptApp.getProjectTriggers().some(function (t) { return t.getHandlerFunction() === 'syncPublic'; });
+  if (!hasSync) ScriptApp.newTrigger('syncPublic').forSpreadsheet(book_()).onEdit().create();
+  syncPublic();
+  // work out the form's public address and the two answer boxes
+  var items = form.getItems(), pre = form.createResponse()
+    .withItemResponse(items[0].asTextItem().createResponse('QQCODEQQ'))
+    .withItemResponse(items[1].asTextItem().createResponse('QQDEVQQ')).toPrefilledUrl();
+  var pub = (pre.match(/\/forms\/d\/e\/([^\/]+)\//) || [])[1];
+  var e1 = (pre.match(/entry\.(\d+)=QQCODEQQ/) || [])[1], e2 = (pre.match(/entry\.(\d+)=QQDEVQQ/) || [])[1];
+  var msg = 'Device counting is ready.\n\nSend this line to Claude:\n\n' + pub + ':' + e1 + ':' + e2;
+  Logger.log(msg);
+  try { SpreadsheetApp.getUi().alert(msg); } catch (e) {}
+}
+
+// runs by itself each time a game fills in the form
+function onUnlockForm(e) {
+  var code = '', dev = '';
+  try {
+    e.response.getItemResponses().forEach(function (ir) {
+      var t = ir.getItem().getTitle(), v = String(ir.getResponse() || '');
+      if (t === 'Code') code = v; else if (t === 'Device') dev = v;
+    });
+  } catch (err) { return; }
+  try { check_(code, dev); } catch (err) {}
+  try { syncPublic(); } catch (err) {}
+  try { FormApp.openById(PropertiesService.getScriptProperties().getProperty('FORM_ID')).deleteResponse(e.response.getId()); } catch (err) {} // keep codes out of the form
 }

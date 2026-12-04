@@ -14,6 +14,10 @@
 //            (made by "Set up backup check" in your codes Sheet). It holds only scrambled fingerprints of the codes.
 //            Codes checked this way still unlock and can still be turned off, but the device limit can't be counted.
 //            Leave it empty ('') to have no backup.
+//   SL_FORM  Device counting for those computers: the line shown by "Set up device counting" in your codes Sheet
+//            (formID:box1:box2). The game quietly fills in your hidden form, the Sheet counts the computer, and the list
+//            answers. Leave it empty ('') and blocked computers unlock without being counted.
+const SL_FORM='';
 const SL_PUB='1XzI_ygdTkwhZtA9ZhrnI2KPvQXnFqTLSx_UJ_uG3KzI';
 const SL_URL='https://script.google.com/macros/s/AKfycbzQ4E_yQI_UtDGZhnknIQFYyJVpbQp8HSe9c7G3wWunUNAgZ3JwPrgPQMLojb92x-8C/exec',SL_ON=1,SL_DAYS=3;
 // ===================================================================================
@@ -38,7 +42,7 @@ function slAsk(code,dev){const q=SL_URL+(SL_URL.includes('?')?'&':'?')+'code='+e
  const viaScript=()=>new Promise((res,rej)=>{const cb='__slcb'+Math.floor(Math.random()*1e9),s=document.createElement('script');let done=0;
   const end=(ok,v)=>{if(done)return;done=1;clearTimeout(to);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove();ok?res(tidy(v)):rej(v)};
   const to=setTimeout(()=>end(0,'timeout'),15000);window[cb]=v=>end(1,v);s.onerror=()=>end(0,'net');s.src=q+'&cb='+cb;document.head.appendChild(s)});
- slWhy='';return viaFetch().catch(()=>viaScript()).catch(()=>slPub(code)).catch(()=>({ok:false,why:'net'}))}
+ slWhy='';return viaFetch().catch(()=>viaScript()).catch(()=>slPub(code,dev)).catch(()=>({ok:false,why:'net'}))}
 
 // ---- backup check: read the public fingerprint list straight from Google Sheets ----
 function slSha(str){const b=new TextEncoder().encode(str);const hex=a=>Array.from(new Uint8Array(a)).map(x=>x.toString(16).padStart(2,'0')).join('');
@@ -54,7 +58,7 @@ function slSha2(b){const K=[],H=[];let n=2,c=0;const fr=x=>(x-Math.floor(x))*429
  return H.map(x=>(x>>>0).toString(16).padStart(8,'0')).join('')}
 // fetch the list (as a script, so it works from a downloaded copy too) and look for this code's fingerprint
 let slWhy='';
-function slPub(code){if(!/^[\w-]{20,}$/.test(SL_PUB)){slWhy='no list';return Promise.reject('nopub')}
+function slPub(code,dev){if(!/^[\w-]{20,}$/.test(SL_PUB)){slWhy='no list';return Promise.reject('nopub')}
  const base='https://docs.google.com/spreadsheets/d/'+encodeURIComponent(SL_PUB)+'/gviz/tq?headers=1&t='+Date.now();
  // way 1: a normal web request (most browsers allow this for Google Sheets)
  const byFetch=()=>new Promise((res,rej)=>{let done=0;const ac=typeof AbortController=='function'?new AbortController():null;const to=setTimeout(()=>{if(done)return;done=1;try{ac&&ac.abort()}catch(e){}rej('timeout')},12000);
@@ -65,15 +69,41 @@ function slPub(code){if(!/^[\w-]{20,}$/.test(SL_PUB)){slWhy='no list';return Pro
   const end=(ok,v)=>{if(done)return;done=1;clearTimeout(to);try{delete window[cb]}catch(e){window[cb]=undefined}s.remove();ok?res(v):rej(v)};
   const to=setTimeout(()=>end(0,'timeout'),12000);window[cb]=v=>end(1,v);s.onerror=()=>end(0,'net');
   s.src=base+'&tqx=out:json;responseHandler:'+cb;document.head.appendChild(s)});
- const list=byFetch().catch(e1=>{slWhy='list A';return byScript()}).catch(e2=>{slWhy='list A+B';throw e2});
- return Promise.all([list,slSha('GLAB1:'+slClean(code))]).then(([d,fp])=>{
-  if(!d||d.status=='error'||!d.table)throw 'bad list';
+ const getList=()=>byFetch().catch(e1=>{slWhy='list A';return byScript()}).catch(e2=>{slWhy='list A+B';throw e2});
+ const cc=slClean(code),dd=slClean(dev||slDev());
+ // find this code's row: {st, devs:[...], full, counted} or null
+ const look=(d,fp)=>{if(!d||d.status=='error'||!d.table)throw 'bad list';
   for(const row of d.table.rows||[]){const c=row&&row.c||[],f=String(c[0]&&c[0].v||'').trim().toLowerCase();if(f!==fp)continue;
-   const st=String(c[1]&&c[1].v||'').trim().toLowerCase();return st&&st!='active'&&st!='on'?{ok:false,why:'off'}:{ok:true,name:'',via:'list'}}
-  return {ok:false,why:'bad'}})}
+   const st=String(c[1]&&c[1].v||'').trim().toLowerCase(),dv=c[2]&&c[2].v!=null?String(c[2].v):null;
+   return {off:!!(st&&st!='active'&&st!='on'),counted:dv!==null&&/^L\b/.test(dv.trim()),devs:dv?dv.replace(/^\s*L\b/,'').trim().toLowerCase().split(/\s+/).filter(Boolean):[],full:String(c[3]&&c[3].v||'').trim().toLowerCase()=='yes'}}
+  return null};
+ return Promise.all([getList(),slSha('GLAB1:'+cc),slSha('GLAB1:D'+cc+'X'+dd)]).then(([d,fp,dfp])=>{dfp=dfp.slice(0,32);
+  const r=look(d,fp);if(!r)return {ok:false,why:'bad'};if(r.off)return {ok:false,why:'off'};
+  const fm=slFormCfg();
+  // no device counting set up yet (or an old list): unlock without counting, like before
+  if(!fm||!r.counted)return {ok:true,name:'',via:'list'};
+  if(r.devs.includes(dfp)){slSend(fm,cc,dd);return {ok:true,name:'',via:'list'}}   // already allowed; still log the check
+  if(r.full)return {ok:false,why:'full'};
+  // new computer: fill in the hidden form, then wait for the Sheet to add it to the list
+  slSend(fm,cc,dd);slNote('Registering this computer… this can take up to 30 seconds.');
+  const t0=Date.now();
+  const poll=()=>new Promise(w=>setTimeout(w,3000)).then(getList).then(d2=>{const r2=look(d2,fp);
+    if(!r2)return {ok:false,why:'bad'};if(r2.off)return {ok:false,why:'off'};
+    if(r2.devs.includes(dfp))return {ok:true,name:'',via:'form'};
+    if(r2.full)return {ok:false,why:'full'};
+    if(Date.now()-t0>45000)return {ok:false,why:'slow'};return poll()},()=>Date.now()-t0>45000?{ok:false,why:'slow'}:poll());
+  return poll()})}
+
+// the hidden Google Form that lets a blocked computer be counted
+function slFormCfg(){const m=String(SL_FORM||'').trim().match(/^([\w-]{20,}):(\d+):(\d+)$/);return m?{id:m[1],a:m[2],b:m[3]}:null}
+function slSend(fm,code,dev){const url='https://docs.google.com/forms/d/e/'+fm.id+'/formResponse',body='entry.'+fm.a+'='+encodeURIComponent(code)+'&entry.'+fm.b+'='+encodeURIComponent(dev);
+ const beacon=()=>{try{const i=new Image();i.src=url+'?'+body+'&submit=Submit&t='+Date.now()}catch(e){}};
+ try{fetch(url,{method:'POST',mode:'no-cors',credentials:'omit',headers:{'Content-Type':'application/x-www-form-urlencoded'},body}).catch(beacon)}catch(e){beacon()}}
+function slNote(t){const e=document.getElementById('sle');if(e){e.className='sle wait';e.textContent=t}}
 
 const SL_MSG={bad:'That code doesn\'t work. Check it and try again.',off:'This code has been turned off. Ask the person who gave you the game.',
  full:'This code is already being used on its limit of computers. Ask the person who gave you the game to reset it.',
+ slow:'The code checker is slow right now. Wait a minute and press Unlock again.',
  net:'Couldn\'t reach the code checker. Check your internet connection and try again.',error:'The code checker had a problem. Try again in a minute.'};
 function slName(){const p=location.pathname;return /\/hoops\//.test(p)?['Hardwood Lab','HL']:/\/soccer\//.test(p)?['Pitch Lab','PL']:['Gridiron Lab','GL']}
 
@@ -86,7 +116,7 @@ function slShow(msg){if(document.getElementById('slg'))return;const[nm,lg]=slNam
  #slg .sll{width:64px;height:64px;margin:0 auto;border-radius:50%;background:linear-gradient(#2563eb,#1e3a8a);border:3px solid #ffd84d;display:flex;align-items:center;justify-content:center;font:900 22px "Trebuchet MS",sans-serif;color:#fff}
  #sli{width:100%;box-sizing:border-box;font:700 22px monospace;letter-spacing:3px;text-align:center;padding:10px;border-radius:10px;border:2px solid #475569;background:#f8fafc;color:#0b1410;margin:10px 0}
  #slk{width:100%;padding:12px;font:800 17px "Trebuchet MS",sans-serif;border:0;border-radius:10px;background:#d6402f;color:#fff;cursor:pointer}#slk:disabled{opacity:.6;cursor:wait}
- #slg .sle{color:#fca5a5;min-height:20px;font-weight:700}#slg .sle.ok{color:#86efac}#slg .sls{font-size:12px;color:#9fb5a8;margin:6px 0}#slg .sls b{font-family:monospace;letter-spacing:1px;color:#cbd5e1}`;d.appendChild(s);
+ #slg .sle{color:#fca5a5;min-height:20px;font-weight:700}#slg .sle.ok{color:#86efac}#slg .sle.wait{color:#fde68a}#slg .sls{font-size:12px;color:#9fb5a8;margin:6px 0}#slg .sls b{font-family:monospace;letter-spacing:1px;color:#cbd5e1}`;d.appendChild(s);
  const $i=document.getElementById('sli'),$b=document.getElementById('slk'),$e=document.getElementById('sle');if(msg)$e.textContent=msg;
  const go=()=>{const v=slClean($i.value);if(v.length!=12){$e.className='sle';$e.textContent='Codes have 12 letters and numbers, like ABCD-EFGH-JKLM.';return}
   $b.disabled=true;$b.textContent='Checking…';$e.className='sle';$e.textContent='';const dev=slDev();
