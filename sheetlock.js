@@ -17,7 +17,7 @@
 //   SL_FORM  Device counting for those computers: the line shown by "Set up device counting" in your codes Sheet
 //            (formID:box1:box2). The game quietly fills in your hidden form, the Sheet counts the computer, and the list
 //            answers. Leave it empty ('') and blocked computers unlock without being counted.
-const SL_FORM='';
+const SL_FORM='1FAIpQLSehsw_blOvBuoVp2AMWmDIYstgQ54a3Bn8QWCcEI9fj4rQsNw:906816474:1480785688';
 const SL_PUB='1XzI_ygdTkwhZtA9ZhrnI2KPvQXnFqTLSx_UJ_uG3KzI';
 const SL_URL='https://script.google.com/macros/s/AKfycbzQ4E_yQI_UtDGZhnknIQFYyJVpbQp8HSe9c7G3wWunUNAgZ3JwPrgPQMLojb92x-8C/exec',SL_ON=1,SL_DAYS=3;
 // ===================================================================================
