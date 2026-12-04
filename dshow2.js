@@ -1,14 +1,11 @@
 'use strict';
 // Defensive assignments, everywhere: the "Show defensive assignments" overlay (tw.js) now
-//  - draws in the first-person and third-person cameras too (they paint the field with pcField, not drawField), and
-//  - stays on the field live during the play, following the players, until the ball is thrown or handed off.
+//  draws in the first-person and third-person cameras too (they paint the field with pcField, not drawField).
 // Everything is drawn in field yards and projected per point, so it lines up in every camera.
-// Before the snap the play call is shown; after the snap each defender's live job is shown (zone switches and
-// man pickups update as they happen).
+// Shown before the snap only: it goes away when the ball is snapped.
 
-// on before the snap (as before) and during the play while the quarterback still has the ball
 daOn=function(){if(!feat('dshow')||!G||!P||!P.dp||G.poss=='U'||P.kr||P.kk)return false;
- const pre=G.phase=='pre'||G.phase=='motion',live=G.phase=='play'&&P.b&&P.b.st=='qb'&&!P.run;if(!pre&&!live)return false;
+ if(!(G.phase=='pre'||G.phase=='motion'))return false;
  if(CAR()&&!(typeof myUnitOn=='function'&&myUnitOn()))return false;return true};
 
 // one field point to the screen; null when it is behind the first-person camera
@@ -47,6 +44,6 @@ daDraw=function(){const D=P.def,O=P.off,d=G.dir,mine=daMine(),only=OPT.dassign==
  X.restore()};
 
 // the first- and third-person cameras paint the field with pcField: draw the assignments there too
-// the settings text now says it also shows during the play
-{const f=FEATS.find(f=>f[1]=='dshow');if(f)f[3]='Each defender\'s job is drawn on the field before the snap and during the play until the ball is thrown: zones, man coverage lines, rush and spy arrows. Works in every camera. Choose all defenders or only yours.'}
+// the settings text mentions it works in every camera
+{const f=FEATS.find(f=>f[1]=='dshow');if(f)f[3]='Each defender\'s job is drawn on the field before the snap: zones, man coverage lines, rush and spy arrows. Works in every camera. Choose all defenders or only yours.'}
 if(typeof pcField=='function'){const _pf=pcField;pcField=function(...a){const r=_pf.apply(this,a);try{if(daOn())daDraw()}catch(e){}return r}}
