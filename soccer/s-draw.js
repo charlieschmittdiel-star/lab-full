@@ -6,7 +6,8 @@ const SKIN=['#f1c27d','#e0ac69','#c68642','#8d5524','#5c3a1e','#ffdbac','#a0662f
 function hResize(){CV=$('cv');if(!CV)return;const dpr=Math.min(2,window.devicePixelRatio||1);VW=CV.clientWidth;VH=CV.clientHeight;CV.width=VW*dpr;CV.height=VH*dpr;CX=CV.getContext('2d');CX.setTransform(dpr,0,0,dpr,0,0);CROWD=null}
 function camera(){const z=OPT.zoom||1;S=Math.min(VW/(52/z),VH/(40/z*KY));const b=G?G.b:{x:52.5,y:34};const tx=G&&G.ctl&&G.b.own!==G.ctl?(b.x*.75+G.ctl.x*.25):b.x,ty=G&&G.ctl&&G.b.own!==G.ctl?(b.y*.75+G.ctl.y*.25):b.y;
  CAMX+=(tx-CAMX)*.08;CAMY+=(ty-CAMY)*.08;const hw=VW/S/2,hh=VH/(S*KY)/2;CAMX=clamp(CAMX,hw-8,PL+8-hw);CAMY=clamp(CAMY,hh-10,PW+8-hh);OX=VW/2-CAMX*S;OY=VH/2-CAMY*S*KY}
-const P=(x,y,z)=>[OX+x*S,OY+y*S*KY-(z||0)*S*HZ];
+let PROJ=null;   // another view (sc-tv.js) can swap in its own projection here
+const P=(x,y,z)=>PROJ?PROJ(x,y,z||0):[OX+x*S,OY+y*S*KY-(z||0)*S*HZ];
 function poly(pts,fill,stroke,lw){CX.beginPath();pts.forEach(([x,y,z],i)=>{const q=P(x,y,z);i?CX.lineTo(q[0],q[1]):CX.moveTo(q[0],q[1])});CX.closePath();if(fill){CX.fillStyle=fill;CX.fill()}if(stroke){CX.strokeStyle=stroke;CX.lineWidth=lw||2;CX.stroke()}}
 function line(pts,col,lw){CX.beginPath();pts.forEach(([x,y,z],i)=>{const q=P(x,y,z||0);i?CX.lineTo(q[0],q[1]):CX.moveTo(q[0],q[1])});CX.strokeStyle=col;CX.lineWidth=lw||2;CX.stroke()}
 const arcPts=(cx,cy,r,a0,a1,n)=>{const o=[];n=n||32;for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;o.push([cx+Math.cos(a)*r,cy+Math.sin(a)*r])}return o};
