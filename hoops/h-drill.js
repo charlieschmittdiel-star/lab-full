@@ -98,7 +98,7 @@ function hdStep(dt){const D=G.drill;if(!D||D.fin)return;dt=Math.min(dt,.05);D.t+
  if(G.phase=='ft'&&D.k=='ft'){ftStep(dt);moveAll(dt,true);if(H.step)H.step(D,dt);return}
  G.ent.forEach(e=>{e.tx=0;e.ty=0;e.cd.st=(e.cd.st||0)-dt;if(e.stun>0)e.stun-=dt;if(e===G.ctl&&userControls(e,dt))return;if(H.ai)H.ai(D,e,dt)});
  // energy in the running drills: sprinting drains it fast, jogging or standing gets it back, and a tired player is slower
- if(D.k=='sui'||D.k=='cones'||D.k=='lay'){const e=D.me,id=e.p.id,sp=Math.hypot(e.vx,e.vy);G.st[id]=clamp((G.st[id]||100)-(e.spr?(D.k=='sui'?4.2:2.4)*(1.3-e.p.sk.sta/120):sp>4?-1.5:-4)*dt,0,100)}
+ if(D.k=='sui'||D.k=='cones'||D.k=='lay'){const e=D.me,id=e.p.id,sp=Math.hypot(e.vx,e.vy);G.st[id]=clamp((G.st[id]==null?100:G.st[id])-(e.spr?(D.k=='sui'?4.2:2.4)*(1.3-e.p.sk.sta/120):sp>4?-1.5:-4)*dt,0,100)}
  moveAll(dt);ballStep(dt);if(H.step)H.step(D,dt)}
 {const _st=hStep;hStep=function(dt){if(G&&G.drill)return hdStep(dt);return _st(dt)}}
 {const _ts=topSpd;topSpd=function(e){const v=_ts(e);if(G&&G.drill&&e===G.drill.me&&G.drill.k!='lock'){const st=G.st[e.p.id];return v*(.62+.38*Math.min(1,(st==null?100:st)/60))}return v}}

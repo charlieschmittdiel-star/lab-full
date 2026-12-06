@@ -118,3 +118,4 @@ html body.ui3 #tbtn button{border:2px solid var(--go)}
 @media (prefers-reduced-motion:reduce){html body.ui3 button,html body.ui3 .ft input[type=checkbox],html body.ui3 .ft input[type=checkbox]::after{transition:none}}
 html body.ui3 .cols>.card,html body.ui3 .grid3>.card{margin:0}html body.ui3 .cols,html body.ui3 .grid3{margin-bottom:16px}
 html body.ui3 .main a,html body.ui3 .mbox a{text-decoration:none;font-weight:600}html body.ui3 .main a:hover,html body.ui3 .mbox a:hover{text-decoration:underline}
+html body.ui3 .bar{height:10px;border-radius:5px;background:#0d1828;overflow:hidden}html body.ui3 .bar i{display:block;height:100%}
