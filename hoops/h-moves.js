@@ -24,7 +24,7 @@ const MV={cross:{n:'Crossover',T:.42,w:[.10,.27],ctr:'steal',beat:.30,msg:'Cross
  btb:{n:'Behind the back',T:.46,w:[.14,.30],ctr:'steal',beat:.27,msg:'Behind the back, too smooth'},
  spin:{n:'Spin',T:.5,w:[.16,.33],ctr:'strip',beat:.33,msg:'Spun right past him!'},
  hesi:{n:'Hesitation',T:.55,w:[.20,.38],ctr:'strip',beat:.28,msg:'Froze him!'}};
-const MVC={ctrCD:1.1,stealCD:1.1,burstW:.9,burstK:1.35,perfect:.045,cpuTry:.10};
+const MVC={ctrCD:1.1,stealCD:1.1,burstW:.9,burstK:1.35,perfect:.045,cpuTry:.07};
 const CTRN={steal:'Steal',strip:'Strip'};
 // ---------- helpers ----------
 const mvHas=e=>G&&G.phase=='live'&&G.b.st=='held'&&G.b.h===e;
