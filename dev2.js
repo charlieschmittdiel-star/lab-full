@@ -30,6 +30,8 @@ function dvCost(p,k){const v=k?p.sk[k]:ovr(p);let c=v<60?1:v<68?2:v<75?3:v<82?4:
 function dvUsed(p){return p.trS&&p.trS[0]===R.season?p.trS[1]:0}
 function dvUse(p){p.trS=[R.season,dvUsed(p)+1]}
 const dvLeft=p=>Math.max(0,DV_CAP-dvUsed(p));
+// your coaching budget (Finances page) speeds up or slows down weekly growth: +/-12% a star from the default two
+const dvCoachX=p=>{try{return p.tid===0&&feat('fin')&&!CAR()&&R.fin&&R.fin.bud?1+(R.fin.bud.coach-2)*.12:1}catch(e){return 1}};
 
 if(DV_ON){
  // ---------- offseason growth (every player in the league runs through this in newSeason) ----------
@@ -39,7 +41,7 @@ if(DV_ON){
    if(a>=30)p.mx[k]=Math.max(p.sk[k],p.mx[k]-(rnd()*2|0))})};
  // ---------- weekly growth (all teams) ----------
  devWeek=function(){const gains=[];R.pl.forEach(p=>{if(p.tid<0||p.age>26||p.inj)return;const k0=devPick(p);if(!k0)return;
-   p.dxp=(p.dxp||0)+(p.age<=23?1:.6)*Math.max(.25,dvBrake(p,k0));if(p.dxp<DEVN)return;p.dxp-=DEVN;p.sk[k0]++;
+   p.dxp=(p.dxp||0)+(p.age<=23?1:.6)*Math.max(.25,dvBrake(p,k0))*dvCoachX(p);if(p.dxp<DEVN)return;p.dxp-=DEVN;p.sk[k0]++;
    if(p.tid===0)gains.push(`${p.n} +1 ${k0=='skl'?(SKN[p.g]||'skill').toLowerCase():({spd:'speed',str:'strength',awr:'awareness'})[k0]}`)});
   if(gains.length)addNews(`Development: ${gains.slice(0,4).join(', ')}${gains.length>4?` and ${gains.length-4} more`:''}.`)};
  // ---------- training points ----------
