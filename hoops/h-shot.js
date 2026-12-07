@@ -33,7 +33,7 @@ function ctRewind(e,fn){const c=ctLive(e);if(!c)return fn();const back=[];
  try{return fn()}finally{back.forEach(([d,x,y,z,hu])=>{d.x=x;d.y=y;if(d.z===0||d.z===z)d.z=z;d.hu=hu})}}
 // ---------- shot types ----------
 function shotKind(e,info){const b=G.b,s=G.dir[e.t],hx=info.hx,d=info.d,sp=Math.hypot(e.vx||0,e.vy||0),toward=((e.vx||0)*(hx-e.x)+(e.vy||0)*(25-e.y))/(d||1);
- const a=e.act&&e.act.k;if(a=='dunk'||(e.dk&&d<5))return'dunk';if(d<4.6)return e.layK||'layup';
+ const a=e.act&&e.act.k;if(a=='dunk'||(e.dk&&d<5))return'dunk';if(e.layK=='euro'&&d<10)return'euro';if(d<4.6)return e.layK||'layup';
  if(e.fadeReq)return d<24?'fade':'jumper';
  const D=onT(opp(e.t)).filter(x=>dist(x,e)<4.2&&((x.x-e.x)*(hx-e.x)+(x.y-e.y)*(25-e.y))>0);
  if(d<12.5&&(toward>5||e.drv>0||D.some(x=>ftOf(x.p)>ftOf(e.p)+.15)))return'float';
