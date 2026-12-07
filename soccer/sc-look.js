@@ -66,7 +66,7 @@ function lkFigure(gx,gy,o){const Hs=S*o.sc,U=S*HZ*o.sc,Dz=o.dz*Hs,fx=Math.cos(o.
  const pr=(f,l,u)=>[gx+(f*fx-l*fy)*Hs,gy+(f*fy+l*fx)*Dz-(u+z+lift)*U];
  const hipU=.95+(P.bob||0),hf=0;
  // joints for each side (s = +1, -1)
- const J=[1,-1].map((s,i)=>{const[a,k]=P.legs[i],spr=(P.spread||0)*s,hip=[hf,s*.1,hipU],kn=[hip[0]+Math.sin(a)*.47,hip[1]+spr*.5,hip[2]-Math.cos(a)*.47],ak=[kn[0]+Math.sin(a-k)*.46,kn[1]+spr*.5,kn[2]-Math.cos(a-k)*.46],
+ const J=[1,-1].map((s,i)=>{const[a,k]=P.legs[i],spr=(P.spread||0)*s+(P.legs[i][2]||0),hip=[hf,s*.1,hipU],kn=[hip[0]+Math.sin(a)*.47,hip[1]+spr*.5,hip[2]-Math.cos(a)*.47],ak=[kn[0]+Math.sin(a-k)*.46,kn[1]+spr*.5,kn[2]-Math.cos(a-k)*.46],
    toe=[ak[0]+.14*Math.cos(Math.max(-.6,Math.min(.9,a-k))*.5),ak[1],ak[2]-.03];return{s,hip,kn,ak,toe}});
  if(!P.air&&!z){const lo=Math.min(J[0].ak[2],J[1].ak[2]);lift=.07-lo}
  const ln=P.lean||0,sh=[hf+Math.sin(ln)*.52,0,hipU+Math.cos(ln)*.52],nk=[sh[0]+Math.sin(ln)*.06,0,sh[2]+Math.cos(ln)*.06],hd=[nk[0]+Math.sin(ln+(P.nod||0))*.16,0,nk[2]+Math.cos(ln+(P.nod||0))*.16];
@@ -139,7 +139,8 @@ function lkPlayer(e){const p=e.p,[gx,gy]=P(e.x,e.y,0);
  if(!G.rp&&!G.viewer){const tired=feat('tired')&&G.st&&(G.st[p.id]!=null)&&G.st[p.id]<30,stride=1.25+sp*.3;e._lp=((e._lp||0)+(G.paused?0:dtr*sp*2*Math.PI/stride*(tired?.88:1)))%(Math.PI*200)}
  const pose=lkPose(e),kit=lkKitOf(e),L=lkLook(p),ctl=e===G.ctl&&!G.auto&&!G.rp;
  const ring=ctl?lkRing(e,'#facc15','rgba(250,204,21,.18)'):e===G.ctl2&&!G.rp?lkRing(e,'#38bdf8','rgba(56,189,248,.16)'):null;
- const o={fa:e.fa||0,sc:lkHt(p),dz:lkDz(e),kit,skin:L.skin||SKIN[p.id%SKIN.length],look:L,pose,num:p.num,ring};
+ let fa=e.fa||0;if(pose.fc){let d=Math.PI/2-fa;while(d>Math.PI)d-=2*Math.PI;while(d<-Math.PI)d+=2*Math.PI;fa+=d*clamp(pose.fc,0,1)}
+ const o={fa,sc:lkHt(p),dz:lkDz(e),kit,skin:L.skin||SKIN[p.id%SKIN.length],look:L,pose,num:p.num,ring};
  const out=lkFigure(gx,gy,o),top=out.top;
  if(ctl){const y=top[1]-S*.55,w=S*.32;CX.fillStyle='#facc15';CX.strokeStyle='rgba(15,23,42,.8)';CX.lineWidth=1.5;CX.beginPath();CX.moveTo(gx,y+w*.9);CX.lineTo(gx-w,y-w*.2);CX.lineTo(gx+w,y-w*.2);CX.closePath();CX.stroke();CX.fill()}
  if(feat('labels')&&(e.t===0||ctl)&&!G.auto&&!G.rp){CX.font=`700 ${Math.max(9,Math.round(S*.42))}px system-ui`;CX.textAlign='center';CX.textBaseline='middle';CX.fillStyle=ctl?'#fde047':'rgba(255,255,255,.85)';CX.fillText(p.ln,gx,top[1]-S*(ctl?1.25:.55))}
