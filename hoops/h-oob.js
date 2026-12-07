@@ -76,7 +76,7 @@ function inbStep(dt){const b=G.b,e=b.e;b.t+=dt;
 // the clocks wait while the ball is being inbounded
 // the passing-lane cooldown (cd.ic) was never counted down, so every defender got one try at a pick per game.
 // Count it down so the inbound protection above (and passing lanes in general) wear off.
-{const _st=hStep;hStep=function(dt){_st(dt);if(G&&G.ent)G.ent.forEach(e=>{if(e.cd&&e.cd.ic>0)e.cd.ic-=dt})}}
+{const _st=hStep;hStep=function(dt){_st(dt);if(G&&G.ent)G.ent.forEach(e=>{const c=e.cd;if(!c||!(c.ic>0))return;if(c.ic===.5&&!c.icN){c.ic=1.3;c.icN=1}c.ic-=dt;if(c.ic<=0)c.icN=0})}}   // one look per 1.3 s per defender
 {const _st=hStep;hStep=function(dt){if(!G||!G.b||G.b.st!='inb')return _st(dt);const c=G.clk,s=G.shot;_st(dt);if(G&&G.phase=='live'){G.clk=c;G.shot=s}
   if(G&&G.phase=='live'&&G.b.st=='inb'){if(!inbOK()){const e=G.b.e;G.b={st:'held',h:e,x:e.x,y:e.y,z:3};setCtl();return}inbStep(dt)}}}
 // Pass or Shoot throws it in right away
