@@ -164,7 +164,8 @@ function head3(o,hx,hy,hr,face){const A0=CX.globalAlpha,skin=o.skin;
  CX.strokeStyle=o.style=='bald'?shade(skin,.6):o.hc;CX.lineWidth=Math.max(.7,hr*.1);CX.beginPath();CX.moveTo(hx+face*hr*.25,hy-hr*.3);CX.lineTo(hx+face*hr*.62,hy-hr*.33);CX.stroke();
  CX.strokeStyle=shade(skin,.7);CX.lineWidth=Math.max(.6,hr*.08);CX.beginPath();CX.moveTo(hx+face*hr*.82,hy-hr*.02);CX.lineTo(hx+face*hr*.98,hy+hr*.22);CX.lineTo(hx+face*hr*.8,hy+hr*.26);CX.stroke()}
 // ---------- the player ----------
-{const _db=drawBody;drawBody=function(e,gx,gy,y0,h,w,sp,swing,face,jer,trim){if(!m3On()||!e||!e.p||!G)return _db(e,gx,gy,y0,h,w,sp,swing,face,jer,trim);
+// (the faint floor reflection uses the simpler figure: you can't tell at 12% and it halves the drawing)
+{const _db=drawBody;drawBody=function(e,gx,gy,y0,h,w,sp,swing,face,jer,trim){if(!m3On()||!e||!e.p||!G||G.refl)return _db(e,gx,gy,y0,h,w,sp,swing,face,jer,trim);
   try{const p=e.p,L=lk3(p),home=G.tm&&G.tm[e.t]===G.home,col=R.t[G.tm[e.t]].col;
    const o={gx,y0,H:h,face,wf:L.wf,skin:L.skin,hc:L.hc,style:L.style,bun:L.bun,beard:L.beard,band:L.band,sleeve:L.sleeve,wrist:L.wrist,knee:L.knee,
     jer,trim,shorts:jer,sock:L.sock,shoe:L.shoe,num:p.num,kit:'tank',cel:L.cel};
