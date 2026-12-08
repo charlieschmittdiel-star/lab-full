@@ -8,7 +8,7 @@
  add.forEach(a=>{if(FEATS.some(f=>f[1]==a[1]))return;let i=-1;FEATS.forEach((f,j)=>{if(f[0]==a[0])i=j});FEATS.splice(i<0?FEATS.length:i+1,0,a)})}
 const HD_HPMAX=1000,HD_STALL=300,HD_FIRE=150;       // car health: breaks down at 300 or less, catches fire at 150 or less
 const HD_BURN=8;                                     // seconds from catching fire to the explosion
-const HD_INS=.006,HD_PAYOUT=.8,HD_TOW=.02,HD_FIX=.25;// insurance per game and payout (shares of the price), tow fee ($M), full repair (share of price)
+const HD_INS=.0025,HD_PAYOUT=.8,HD_TOW=.01,HD_FIX=.12;// insurance per game and payout (shares of the price), tow fee ($M), full repair (share of price). Made cheaper: insurance was .006, tow .02, repair .25
 const HD_BAY={x:830,y:1356,w:140,h:82};
 // the body shop takes the place of one house south of 2nd Street
 {const i=HDHOUSE.findIndex(o=>o.x==810&&o.y==1380);if(i>=0)HDHOUSE.splice(i,1)}

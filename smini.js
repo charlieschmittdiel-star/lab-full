@@ -68,7 +68,7 @@ function bkAI(q,dt){const S=SM,b=S.ball,off=q.team==S.off,iq=smIQ(),H=S.hoop,mat
    if(q.dt<=0){q.dt=.25+rnd()*.35;
     if(S.sclk>7||(d<75&&gap>18)||(d<BK_ARC&&gap>52&&rnd()<.4)||(d>BK_ARC&&gap>66&&rnd()<.3))return bkShoot(q,clamp(.55+.4*rnd()*(.5+iq/2),0,1));
     if((mate.me&&S.call)||(mg>58&&rnd()<.3*(.5+iq))){S.call=0;return bkPass(q,mate)}
-    const nd=D.reduce((a,x)=>smD(x,q)<smD(a,x)?x:a);q.tx=H.x+(q.x<nd.x?-1:1)*(60+rnd()*60);q.ty=H.y+40+rnd()*80}
+    const nd=D.reduce((a,x)=>smD(x,q)<smD(a,q)?x:a);q.tx=H.x+(q.x<nd.x?-1:1)*(60+rnd()*60);q.ty=H.y+40+rnd()*80}
    return smGo(q,q.tx||H.x,q.ty||H.y+60,q.sp*.85,dt)}
   if(q.dt<=0){q.dt=1.2+rnd();const g=S.pl.find(x=>x.guard===q),spots=[[60,110],[440,110],[50,330],[450,330],[250,330],[150,220],[350,220],[250,150]];
    let best=spots[0],bv=-1;spots.forEach(s=>{const v=Math.hypot(s[0]-(g?g.x:250),s[1]-(g?g.y:250))+rnd()*40-Math.hypot(s[0]-(b.h?b.h.x:250),s[1]-(b.h?b.h.y:250))*.2;if(v>bv){bv=v;best=s}});q.tx=best[0];q.ty=best[1]}

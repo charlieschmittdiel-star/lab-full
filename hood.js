@@ -13,7 +13,7 @@ const HD_TAKE=.10;                                   // share of your salary tha
 // ---------- save data (made the first time it's needed, so old saves keep working) ----------
 function HDS(){if(!R.hood||typeof R.hood!='object')R.hood={};const h=R.hood;if(!Array.isArray(h.log))h.log=[];if(!h.own||typeof h.own!='object')h.own={tee:1};
  if(!h.look||typeof h.look!='object')h.look={top:'tee'};if(!h.eq||typeof h.eq!='object')h.eq={};if(h.meal===undefined)h.meal=null;h.wk=h.wk||0;return h}
-const HM$=v=>{v=+v||0;const a=Math.abs(v),s=v<0?'-':'';return a>=1?`${s}$${a.toFixed(a>=10?1:2)}M`:`${s}$${Math.round(a*1000)}K`};
+const HM$=v=>{v=+v||0;const a=Math.abs(v),s=v<0?'-':'',c=typeof HD_CUR=='string'?HD_CUR:'$';return a>=1?`${s}${c}${a.toFixed(a>=10?1:2)}M`:`${s}${c}${Math.round(a*1000)}K`};   // HD_CUR: the Neighborhood in Pitch Lab uses euros
 const hdC=v=>Math.round(v*100)/100;                 // keep money on the same $10K steps the rest of the career uses
 const hdWeekTxt=()=>R.stage?'Offseason':R.lg&&R.lg.po?'Playoffs':`Week ${(R.lg?R.lg.wk:0)+1}`;
 const hdPayWk=()=>{const p=meRow();return p?hdC(p.sal*HD_TAKE/(typeof slen=='function'?slen():17)):0};
@@ -58,7 +58,7 @@ function hdBonus(){if(!feat('shops')||!feat('hood')||!CAR()||!R.me||!R.hood)retu
 {const _pb=perkBuy;perkBuy=function(k,...a){const on=feat('hood')&&CAR()&&R.me,b=R.money||0;if(on)hdSync();const r=_pb.call(this,k,...a);
  try{if(on){const d=hdC((R.money||0)-b);if(d<0){const P0=PERKS.find(x=>x[0]==k);HDS().bal=R.money;hdPush(`Bought: ${P0?P0[1]:k}`,d);save();lifeUI(`${P0?P0[1]:k}: done.`)}}}catch(e){console.error(e)}return r}}
 // ---------- the town map ----------
-const HDW=2400,HDH=1600;
+let HDW=2400,HDH=1600;                              // hood2.js makes the town bigger
 const HDBLD=[{k:'home',n:'Your place',ic:'🏠',x:140,y:470,w:220,h:210,door:'s',roof:'#7c2d12'},
  {k:'clothes',n:'Threadline Clothing',ic:'👕',x:430,y:490,w:260,h:190,door:'s',roof:'#be185d'},
  {k:'sports',n:'Pro Shop Sports',ic:'🏈',x:760,y:460,w:290,h:220,door:'s',roof:'#1d4ed8'},

@@ -26,7 +26,7 @@ function HCAR(){const h=HDS();if(!h.cars||typeof h.cars!='object')h.cars={};if(!
 const hdRide=()=>{if(!feat('cars')||!R||!R.hood)return null;const h=R.hood;return h.ride&&h.cars&&h.cars[h.ride]&&HD_CAR[h.ride]?HD_CAR[h.ride]:null};
 const hdGas=id=>{const h=HCAR(),v=h.gas[id];return v==null?100:clamp(+v,0,100)};
 const hdMph=v=>Math.round(v/6);
-const hdSmall$=v=>v<.001?`$${Math.round(v*1e6)}`:HM$(v);
+const hdSmall$=v=>v<.001?`${typeof HD_CUR=='string'?HD_CUR:'$'}${Math.round(v*1e6)}`:HM$(v);
 function hdFillCost(id){const c=HD_CAR[id],g=hdGas(id);if(!c||g>=99.5)return 0;return Math.max(.01,Math.ceil((100-g)/100*c.tank*100-1e-9)/100)}
 function hdCarFree(x,y,a){const c=Math.cos(a),s=Math.sin(a);return!hdSolid(x,y,14)&&!hdSolid(x+c*24,y+s*24,11)&&!hdSolid(x-c*24,y-s*24,11)}
 const hdOnRoad=(x,y)=>HD_ROADS.some(r=>x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3]);
