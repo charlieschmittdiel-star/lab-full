@@ -47,7 +47,7 @@ function tlOff(){const B=TL.B;if(!B)return;for(const k in B.d)B.p.sk[k]-=B.d[k];
 function tlInit(){const p=CA.me(),L=LF(),T=R.t[0],sk=p.sk||{},avg=(...k)=>Math.round(k.reduce((s,x)=>s+(sk[x]||50),0)/k.length),hoops=CA.sport=='hoops';
  const csk=hoops?{spd:sk.spd||60,str:sk.str||60,awr:avg('vis','hiq','pd'),skl:avg('han','mid','lay','thr')}:{spd:sk.spd||60,str:sk.str||60,awr:avg('vis','pos','mrk'),skl:avg('dri','ctl','fin','shp')};
  const col=(T.col||['#2563eb','#1e3a8a']).slice();while(col.length<3)col.push('#ffffff');
- return{town:1,t:'init',sport:CA.sport,cur:CA.cur,money:L.cash,fame:fame(),hood:JSON.parse(JSON.stringify(TLH())),p:{id:p.id,n:p.n,sal:p.sal,inj:p.inj||0,pos:p.pos,g:p.pos,sk:csk},
+ return{town:1,t:'init',sport:CA.sport,cur:CA.cur,money:L.cash,fame:fame(),hood:JSON.parse(JSON.stringify(TLH())),p:{id:p.id,n:p.n,sal:p.sal,inj:p.inj||0,pos:p.pos,g:p.pos,sk:csk,fsk:Object.assign({},sk),ht:p.ht||0},
   team:T.n,col,season:R.season,stage:!!R.stage,po:CA.po(),wk:R.day||0,slen:CA.slen(),iq:typeof IQ=='function'?IQ(1):.7,life:{perk:L.perk,deals:L.deals,offers:L.offers},perks:PERKS,
   rnames:typeof HN!='undefined'?HN:typeof SN!='undefined'?SN:{},ui3:!!(document.body&&document.body.classList.contains('ui3')),title:`${CA.sport=='hoops'?'Hardwood':'Pitch'} Lab · Neighborhood`,
   feat:{hood:1,shops:1,cars:feat('twCars')?1:0,carDmg:feat('twDmg')?1:0,street:feat('twStreet')?1:0,traffic:feat('twTraffic')?1:0,drift:feat('twDrift')?1:0,race:feat('twRace')?1:0,tow:feat('twTow')?1:0,hoodEv:feat('twEv')?1:0}}}
