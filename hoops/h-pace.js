@@ -4,7 +4,8 @@
 //    and shot clocks with them, so scores per quarter stay the same). Sims and "sim the rest" run as before.
 //  Quick meter, slow game: the shot meter now fills on real time and quicker than before (about 0.7 s, it used to be
 //    slowed down with everything else to about 1.3 s), while the rest of the game slows down harder the moment you
-//    start your shot and speeds back up after you let go.
+//    start your shot. After you let go it speeds most of the way back up: only a slight slow-mo while the ball is in
+//    the air, then full speed.
 //  Closing out shrinks the green: if a defender gets into guarding position on you while the meter is filling (close
 //    and in front of you, between you and the rim), the green window shrinks right then and stays small for that shot.
 //    (Before, only where defenders stood when you started the shot counted.)
@@ -19,6 +20,8 @@ try{const c=FCATS.find(c=>c[0]=='shoot');if(c)c[2]+=' meter2 shot3';const m=FCAT
 const PACE={
  game:.85,          // the game runs at this speed when you play (1 = as before)
  meterSlow:.35,     // how fast the rest of the game runs while your shot meter fills (was .55)
+ flightSlow:.7,     // after you let go: only slightly slow while the ball is in the air (was .38)
+ flightK:.5,        // ...for this share of the flight, then back to full speed
  meterK:1,          // the meter fills at MT (.72 s) of real time times this; it is no longer slowed down with the game
  closeD:4.2,        // a defender this close (feet) and in front of you is in guarding position
  closeShrink:.85,   // ...and the green window shrinks to this share of what being guarded that tightly gives
@@ -34,6 +37,7 @@ function paceK(){return paceOn()?PACE.game:1}
 const m2On=()=>feat('meter2')&&G&&!G.auto;
 if(typeof SLOW!='undefined'){const base=SLOW.meter;Object.defineProperty(SLOW,'meter',{get:()=>feat('meter2')?PACE.meterSlow:base,configurable:true});
  // ease into the slow-down almost at once (it used to take about a tenth of a second)
+ const fl=SLOW.flight,fk=SLOW.flightK;Object.defineProperty(SLOW,'flight',{get:()=>feat('meter2')?PACE.flightSlow:fl,configurable:true});Object.defineProperty(SLOW,'flightK',{get:()=>feat('meter2')?PACE.flightK:fk,configurable:true});
  const ein=SLOW.easeIn;Object.defineProperty(SLOW,'easeIn',{get:()=>feat('meter2')?.05:ein,configurable:true})}
 {const _ms=meterStep;meterStep=function(dt){if(!m2On()||!G.meter)return _ms(dt);const m=G.meter;
   // h-slow.js shrinks this step by the slow-motion factor; undo that so the meter keeps real time
