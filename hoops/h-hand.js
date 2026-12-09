@@ -13,8 +13,8 @@
 //  Tougher finishes: layups and dunks depend a lot more on who's in the way, and are easier to block.
 //  Closeouts shrink the green: a defender who gets close while your meter fills (from any side) shrinks the window,
 //    and the GOOD / EARLY / LATE bands shrink with it instead of stopping at a minimum size.
-//  CPU attacks open lanes: when nobody is between a CPU ball handler and the rim, he takes the drive instead of
-//    holding the ball (a shot or a pass he already chose still comes first).
+//  CPU attacks open lanes: when nobody is between a CPU ball handler and the rim, he takes the drive, even over a
+//    pass or a shot he would have picked.
 //  Fewer fouls: shooting fouls, reach-ins and blocking fouls are called about half as often. The Settings page has a
 //    "Foul calls" slider (200% = as before).
 //  Ball-chase help: while a loose ball or rebound is in the air near you, your player runs to where it will come
@@ -28,7 +28,7 @@
  ['On the court','poke','Poke steal','On defense, U is a quick poke at the ball. It works best on a ball handler standing still.'],
  ['On the court','rimcov','Tougher finishes in traffic','Layups and dunks depend a lot more on who\'s guarding the rim, and are easier to block. Wide open ones are easier.'],
  ['On the court','closeup','Closeouts shrink the green','A defender who closes out on you from any side while the meter fills shrinks the green window.'],
- ['On the court','opendrv','CPU attacks open lanes','A CPU ball handler with an open lane to the rim takes the drive instead of holding the ball.'],
+ ['On the court','opendrv','CPU attacks open lanes','A CPU ball handler with an open lane to the rim takes the drive, even over a pass or a jump shot.'],
  ['Controls','chase','Ball-chase help','Your player runs to a loose ball or rebound while it\'s in the air. Push away from it to take over.']];
  add.forEach(a=>{if(HFEATS.some(f=>f[1]==a[1]))return;let i=-1;HFEATS.forEach((f,j)=>{if(f[0]==a[0])i=j});HFEATS.splice(i<0?HFEATS.length:i+1,0,a)})}
 try{const C=id=>FCATS.find(c=>c[0]==id);C('shoot')[2]+=' runshot rimcov closeup';C('move')[2]+=' pickup';C('def')[2]+=' poke opendrv';C('ctl')[2]+=' chase'}catch(e){}
@@ -79,12 +79,12 @@ try{KINDN.runner='Running shot'}catch(e){}
   if(h&&h.hold&&feat('pickup')){const sk=h.p.sk,o=sk.han;sk.han=o+HH.pick.stealK;try{return run()}finally{sk.han=o}}return run()}}
 {const _h=handlerAI;handlerAI=function(e,dt){if(!G||G.drill||!feat('fouls'))return _h(e,dt);return rnd()>=HH.foul.drive*hhFoul()?noFouls(()=>_h(e,dt)):_h(e,dt)}}
 // ---------- the CPU takes an open lane ----------
-{const _h=handlerAI;handlerAI=function(e,dt){const r=_h(e,dt);try{if(!feat('opendrv')||(typeof userE=='function'&&userE(e))||!hhHas(e)||e.drv>0||e.mv||e.back>0||e.euro||e.dkGo)return r;
-  const s=G.dir[e.t],hx=hoopX(s),d=Math.hypot(e.x-hx,e.y-25);if(d<7||d>30||Math.abs(e.x-hx)>40||G.meter&&G.meter.e===e)return r;
-  e.cd.od=(e.cd.od||0)-dt;if(e.cd.od>0)return r;e.cd.od=.25;
+{const _h=handlerAI;handlerAI=function(e,dt){try{if(!feat('opendrv')||(typeof userE=='function'&&userE(e))||!hhHas(e)||e.drv>0||e.mv||e.back>0||e.euro||e.dkGo)return _h(e,dt);
+  const s=G.dir[e.t],hx=hoopX(s),d=Math.hypot(e.x-hx,e.y-25);if(d<7||d>30||Math.abs(e.x-hx)>40||G.meter&&G.meter.e===e)return _h(e,dt);
+  e.cd.od=(e.cd.od||0)-dt;if(e.cd.od>0)return _h(e,dt);e.cd.od=.25;
   const lane=onT(opp(e.t)).filter(x=>{if(x.stun>0)return false;const u=(x.x-e.x)*s;if(u<-1||u>Math.abs(hx-e.x)+2)return false;const ly=e.y+(25-e.y)*clamp(u/Math.max(1,Math.abs(hx-e.x)),0,1);return Math.abs(x.y-ly)<4.5}).length;
   const m=e.man,beat=!m||(m.x-e.x)*s<0||dist(m,e)>5||m.stun>0||m.bite>0;
-  if(lane===0&&beat&&rnd()<.55+.4*IQ(e.t))e.drv=1.6}catch(err){}return r}}
+  if(lane===0&&beat&&rnd()<.55+.4*IQ(e.t))e.drv=1.6}catch(err){}return _h(e,dt)}}
 // ---------- picking up the dribble ----------
 function pickUp(){const e=G&&G.ctl;if(!feat('pickup')||!hhU(e)||!hhHas(e)||e.hold||e.mv||e.euro||e.dkGo||(G.meter&&G.meter.e===e))return;
  e.hold='dead';e.vx*=.3;e.vy*=.3;hhFx(e,'PICKED UP · no dribble','#fbbf24',1)}
@@ -181,6 +181,7 @@ if(typeof pvZ=='function'){const _pz=pvZ;pvZ=function(e){const r=_pz(e);return e
 // ---------- settings: sliders and Sandbox mode ----------
 {const _su=setUI;setUI=function(){_su();try{const m=$('mainpg');if(!m)return;m.insertAdjacentHTML('beforeend',`<div class="card lt-card"><h3>Timing and calls</h3>
   ${ltSlider('hMtSpd','Shot meter speed',.5,2,.05,1,'How fast the shot, layup and free throw meters fill. Lower is slower and easier to time.',['Slower','Faster'])}
+  ${ltSlider('hCtrW','Move timing windows',.5,2,.05,1,'How long the timing window is for reading dribble moves on defense (the arrow counters), for you and the CPU. Higher is easier.',['Shorter','Longer'])}
   ${ltSlider('hFoulK','Foul calls',0,2,.05,1,'100% is the new normal (about half the fouls of before). 200% calls fouls like before; 0% calls none.',['None','More'])}</div>
   <div class="card lt-card"><h3>Cheats</h3>${ltSbxHTML('hSave','Every trade goes through (CPU teams always say yes) and the salary cap is ignored for your trades and signings. Only for this league.')}</div>`)}catch(e){}}}
 // Sandbox mode: trades always work (roster sizes still count) and the cap doesn't stop your signings
