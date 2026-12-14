@@ -67,8 +67,8 @@ const money=v=>'€'+(Math.round(v*10)/10).toFixed(1)+'M';
 function newSeason(){R.pl.forEach(p=>{p.car.push([R.season,p.tid,...p.ss]);p.ss=newSS();p.cs2=null;p.age++;p.ban=0;
   const d=p.age<=20?3.4:p.age<=23?2.2:p.age<=27?.6:p.age<=30?-.6:-2.2;SK.forEach(k=>{let v=d+gauss()*1.4;if(['spd','acc','sta'].includes(k)&&p.age>=29)v-=1;p.sk[k]=clamp(Math.round(p.sk[k]+v),20,Math.max(p.sk[k],p.mx[k]));if(p.age>=30)p.mx[k]=Math.max(p.sk[k],p.mx[k]-ri(0,1))})});
  R.pl=R.pl.filter(p=>{if(p.age>=35&&(rnd()<.5||ovr(p)<64)){if(p.tid===0)addNews(`${p.n} retires.`,1);return false}if(p.tid===-1&&p.age>=32&&rnd()<.4)return false;return true});
- // youth intake: every club promotes two academy players
- for(let t=0;t<R.t.length;t++){for(let k=0;k<2;k++){const p=mkPlayer(pick(POS),ri(16,18),44+rnd()*8,ri(14,30),t);p.sal=.2;p.exp=R.season+3;R.pl.push(p);if(t===0)addNews(`Academy: ${p.pos} ${p.n} (${p.age}) joins the first team.`,1)}}
+ // youth intake: every club promotes two academy players (your club skips this when the Youth academy is on: sc-acad.js)
+ for(let t=(typeof acadOn=='function'&&acadOn())?1:0;t<R.t.length;t++){for(let k=0;k<2;k++){const p=mkPlayer(pick(POS),ri(16,18),44+rnd()*8,ri(14,30),t);p.sal=.2;p.exp=R.season+3;R.pl.push(p);if(t===0)addNews(`Academy: ${p.pos} ${p.n} (${p.age}) joins the first team.`,1)}}
  for(let t=1;t<R.t.length;t++){while(teamPl(t).length<20)cpuSign(t)||fillMin(t);while(teamPl(t).length>26){const w=teamPl(t).sort((a,b)=>ovr(a)-ovr(b))[0];w.tid=-1}R.t[t].bud=Math.max(R.t[t].bud,10+rnd()*30)}
  while(teamPl(0).length<16||teamPl(0).filter(p=>p.pos=='GK').length<1)fillMin(0);for(let t=1;t<R.t.length;t++)while(needPos(t)=='GK')fillMin(t);
  {const fa=R.pl.filter(p=>p.tid===-1).sort((a,b)=>ovr(b)-ovr(a)),drop=new Set(fa.slice(120).map(p=>p.id));if(drop.size)R.pl=R.pl.filter(p=>!drop.has(p.id))}
