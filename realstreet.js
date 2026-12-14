@@ -44,5 +44,5 @@ addEventListener('message',e=>{const m=e.data;if(!RSG||!m||!m.street||e.source!=
 // the new rules, in the crew list on the map
 SG.hoops.fmt='2 on 2 half court on the real Hardwood Lab court: the real dribbling, shot meter, steals, blocks, rebounds, fouls and shot clock. Checked up top after every dead ball; take it back past the arc after a steal or a defensive rebound. First to 11 points (twos and threes), or the leader when the clock runs out.';
 SGKEYS.hoops='The same controls as a Hardwood Lab game (shown when you start). Esc pauses and lets you leave.';
-SG.soc.fmt='5 a side (a keeper and four) on the real Pitch Lab pitch: the real passing, shooting, tackles, keepers, fouls and throw-ins. First to 3 goals, or whoever is ahead after two short halves.';
+SG.soc.fmt='2 on 2 in a street cage with the real Pitch Lab passing, shooting, tackles and fouls: no keepers, small goals, and the ball plays off the walls (no throw-ins or corners). First to 3 goals, or whoever is ahead after two short halves.';
 SGKEYS.soc='The same controls as a Pitch Lab match (shown when you start). Esc pauses and lets you leave.';
