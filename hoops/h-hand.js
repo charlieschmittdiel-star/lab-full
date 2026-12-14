@@ -144,7 +144,7 @@ const HH_DRIB=['KeyR','KeyJ','KeyK','KeyL','KeyB','ArrowUp','ArrowDown','ArrowLe
   if(off&&e&&hhHas(e)&&e.hold=='live'&&down&&HH_DRIB.includes(code))e.hold=null;   // a dribble move from triple threat
   return _k(code,down)}}
 if(typeof legend=='function'){const _lg=legend;legend=function(){_lg();try{if(!feat('legend')||!LEGEND||G.auto||(feat('touch')&&('ontouchstart' in window||navigator.maxTouchPoints>0)))return;const e=G.ctl;if(!e||G.phase=='ft')return;
-  const off=G.poss===0,has=off&&hhHas(e);let t=null;if(has&&feat('pickup'))t=e.hold=='dead'?'U  picked up: pass, shoot, pivot':'U  pick up dribble';else if(!off&&feat('poke'))t='U  poke steal (best vs still)';if(!t)return;
+  const off=G.poss===0,has=off&&hhHas(e);let t=null;if(has&&feat('pickup'))t=e.hold=='dead'?'U  picked up: pass, shoot, lean':'U  pick up dribble';else if(!off&&feat('poke'))t='U  poke steal (best vs still)';if(!t)return;
   CX.font='800 11px system-ui,sans-serif';const w=212,x=VW-w-10,y=VH-48+4;CX.fillStyle='rgba(15,23,42,.72)';CX.fillRect(x,y,w,18);CX.textAlign='left';CX.textBaseline='middle';CX.fillStyle='#fde047';CX.fillText(t,x+10,y+9)}catch(x){}}}
 try{if(typeof TCH2!='undefined'&&!TCH2.some(t=>t[0]=='KeyU'))TCH2.push(['KeyU','Pick up','Poke'])}catch(e){}
 // ---------- closeouts shrink the green, and the meter speed slider ----------
