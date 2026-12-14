@@ -5,7 +5,7 @@
 const PL=105,PW=68,GW=7.32,GH=2.44,GY0=34-GW/2,GY1=34+GW/2;
 let G=null;
 const IQ=k=>(k===1||(G&&G.auto))?([.45,.7,.88,.98][G&&G.diff!=null?G.diff:(R?R.diff:1)]||.7):.82;
-const goalX=s=>s>0?PL:0;                         // the goal a team attacking in direction s shoots at
+const goalX=s=>{const c=G&&G.cage;return c?(s>0?c.x1:c.x0):(s>0?PL:0)};                         // the goal a team attacking in direction s shoots at
 const onT=k=>G.ent.filter(e=>e.t===k&&!e.off);
 // hooks for tactics, momentum and the like (other files fill these in); the defaults change nothing
 const TM0={line:0,width:1,press:0,direct:0,shoot:1,tempo:1};function tacMod(k){return TM0}function shotAdj(e,q){return 0}

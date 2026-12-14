@@ -1,8 +1,8 @@
 'use strict';
 // Street soccer on the REAL Pitch Lab engine. The Neighborhood's pickup game opens soccer/street.html in a frame; this
-// file (loaded last on that page only) skips the menus, builds a 5 a side (keeper plus four) from what the Neighborhood
-// sends and plays it on the real pitch: the same dribbling, passing, shots, goalkeeping, tackles, fouls, throw-ins and
-// corners as a league match. Your ratings come from your career (a soccer career sends its full ratings; a football or
+// file skips the menus, builds a 2 v 2 (no keepers) from what the Neighborhood sends and plays it in a street cage
+// (s-cage.js): small goals, the ball plays off the walls, no throw-ins, corners or offside. The same dribbling, passing,
+// shots, tackles and fouls as a league match. Your ratings come from your career (a soccer career sends its full ratings; a football or
 // basketball career sends speed / strength / awareness / skill, mapped onto the soccer ratings). The crew's level sets
 // how good the other team is and its style picks their tactics. Nothing here is saved. First to 3 goals, or whoever is
 // ahead after two short halves (a tie is a tie).
@@ -11,7 +11,7 @@
 (function(){
 if(!/street\.html/.test(location.pathname))return;
 const ST={to:3,hlen:2,on:0};
-const GK_K=['div','han','pos','kic'],S5=[['GK',.03,.5],['CB',.22,.5],['CM',.42,.3],['CM',.42,.7],['ST',.66,.5]];
+const GK_K=['div','han','pos','kic'],S5=[['CM',.34,.36],['ST',.6,.64]];
 function stLevel(q,r,gk){Object.keys(q.sk).forEach(k=>{const isGk=GK_K.includes(k);let v;if(gk)v=isGk?r+8+(rnd()-.5)*8:(k=='kic'?r:32+rnd()*12);else v=isGk?18+rnd()*10:r+(rnd()-.5)*10;q.sk[k]=clamp(Math.round(v),15,97)})}
 function stMe(q,m){const set=(ks,v)=>ks.forEach(k=>{if(k in q.sk)q.sk[k]=clamp(Math.round(v+(rnd()-.5)*6),25,97)});
  if(m.fsk&&typeof m.fsk=='object'){Object.keys(q.sk).forEach(k=>{if(typeof m.fsk[k]=='number')q.sk[k]=clamp(Math.round(m.fsk[k]),15,99)});return}
@@ -19,7 +19,7 @@ function stMe(q,m){const set=(ks,v)=>ks.forEach(k=>{if(k in q.sk)q.sk[k]=clamp(M
 const stName=(q,n)=>{n=String(n||'You').slice(0,24);const i=n.indexOf(' ');q.n=n;q.fn=i>0?n.slice(0,i):n;q.ln=i>0?n.slice(i+1):n};
 // the crew's tactics, from its style
 const TAC={direct:{m:'att',p:'mid',w:'wide',s:'direct'},walls:{m:'def',p:'low',w:'narrow',s:'mix'},poss:{m:'bal',p:'high',w:'norm',s:'short'}};
-const POSMAP={ST:'ST',WG:'ST',CF:'ST',CM:'CM',DM:'CM',AM:'CM',CB:'CB',FB:'CB',GK:'GK'};
+const POSMAP={ST:'ST',WG:'ST',CF:'ST',CM:'CM',DM:'CM',AM:'CM',CB:'CM',FB:'CM',GK:'CM'};
 function stBuild(m){OPT.mode='franchise';OPT.inj=0;OPT.inj2=0;                       // (a career or college save on this device must not leak into this one-off league; nothing here is saved)
  const iq=+m.iq||.7,dIdx=iq<.55?0:iq<.75?1:iq<.9?2:3,r=clamp(+m.crew.r||60,35,95);
  newLeague({name:m.team||'Your Crew',diff:dIdx,hlen:ST.hlen});
@@ -27,14 +27,15 @@ function stBuild(m){OPT.mode='franchise';OPT.inj=0;OPT.inj2=0;                  
  T1.n=m.crew.n||'The Crew';T1.ab=(String(T1.n).replace(/[^A-Za-z]/g,'').slice(0,3)||'CRW').toUpperCase();T1.col=['#9ca3af','#111827'];
  newGame(0,1,{hlen:ST.hlen});G.diff=dIdx;G.auto=0;
  const want=POSMAP[m.pos]||'CM',mineI=Math.max(0,S5.findIndex(s=>s[0]==want)),me={ent:null};
- for(const k of[0,1]){const es=G.ent.filter(e=>e.t==k),cm=es.filter(e=>e.pos=='CM'),keep=[es.find(e=>e.pos=='GK')||es[0],es.find(e=>e.pos=='CB')||es[1],cm[0]||es[2],cm[1]||es[3],es.find(e=>e.pos=='ST')||es[4]];
+ for(const k of[0,1]){const es=G.ent.filter(e=>e.t==k),out=es.filter(e=>e.pos!='GK'),keep=[out.find(e=>e.pos=='CM')||out[0],out.find(e=>e.pos=='ST')||out[1]];
   es.forEach(e=>{if(!keep.includes(e))G.ent.splice(G.ent.indexOf(e),1)});
-  keep.forEach((e,i)=>{e.i=i;e.pos=S5[i][0];e.hx=S5[i][1];e.hy=S5[i][2];e.p.pos=e.pos;stLevel(e.p,r,i==0)});
+  keep.forEach((e,i)=>{e.i=i;e.pos=S5[i][0];e.hx=S5[i][1];e.hy=S5[i][2];e.p.pos=e.pos;stLevel(e.p,r,false)});
   G.slots[k]=S5.map(s=>s.slice());G.bench[k]=[];if(k==0){me.ent=keep[mineI]}}
  stMe(me.ent.p,m);stName(me.ent.p,m.name||'You');
  G.street={to:ST.to,fin:0,tac:TAC[m.sty]||TAC.poss,me:me.ent};
  if(G.tac)G.tac[1]=Object.assign({},G.street.tac);
- kickoff(0);if(!G.ctl||G.ctl.t!==0){G.ctl=G.ent.find(e=>e.t===0&&e!==gkOf(0))||me.ent}
+ G.cage=typeof CAGE=='object'?Object.assign({},CAGE):null;
+ kickoff(0);if(!G.ctl||G.ctl.t!==0){G.ctl=me.ent}
  return G}
 // ---------- the end ----------
 function stLines(){const t=G.ent.filter(e=>e.t==0),sum=k=>t.reduce((a,e)=>a+((G.bx[e.p.id]||[])[SI[k]]||0),0),g=sum('g'),a=sum('a'),tk=sum('tkl'),sv=sum('sv');
@@ -54,7 +55,7 @@ hSave=function(){};
 // ---------- start ----------
 function stGo(m){if(ST.on)return;ST.on=1;try{window.focus()}catch(e){}stBuild(m);$('ui').hidden=true;$('gamewrap').hidden=false;closeModal();hResize();
  let first=true;try{first=!localStorage.getItem('soccer_street_tip');localStorage.setItem('soccer_street_tip','1')}catch(e){}
- if(first){G.paused=true;modal(`<h2>Street soccer</h2>${keysHTML()}<p class="small">5 a side on the real pitch. First to ${ST.to} goals, or whoever is ahead after two short halves. Esc pauses.</p>${B("closeModal();G.paused=false",'Kick off','big')}`)}
+ if(first){G.paused=true;modal(`<h2>Street soccer</h2>${keysHTML()}<p class="small">2 on 2 in a street cage: no keepers, small goals, and the ball plays off the walls (no throw-ins or corners). First to ${ST.to} goals, or whoever is ahead after two short halves. Esc pauses.</p>${B("closeModal();G.paused=false",'Kick off','big')}`)}
  else say(`Kick off. First to ${ST.to}.`,2.4);
  runLoop()}
 {const _hi=hInit;hInit=function(...a){const hl=hLoad,su=startUI;hLoad=()=>false;startUI=()=>{};try{_hi.apply(this,a)}finally{hLoad=hl;startUI=su}
