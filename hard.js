@@ -17,9 +17,9 @@ const HXD={
  rush:{rate:.4,rr:12,read:12,burst:.3},        // move tries per second (+40%), rush rating bonus, counter read, burst after a win (s)
  cb:{react:.35,cut:.7,mirror:.8,burst:.8,fake:.5}, // quicker on the throw (-35%), cut lag (/1.7), man mirroring, chance to close, head fakes shrugged off
  qb:{panic:2.2,open:2.6,lane:1.3,better:2.5}};    // yards: rusher close, receiver open enough, defender in lane, how much more open the check-off is
-const hxS=()=>{try{const e=DIFFS[R&&R.diff!=null?R.diff:1];return e&&e.x||0}catch(e){return 0}};
+const hxS=()=>{try{if(typeof sfHardX=='function'){const v=sfHardX();if(v!=null)return v}const e=DIFFS[R&&R.diff!=null?R.diff:1];return e&&e.x||0}catch(e){return 0}};   // pickup football sets its own level (sfb3.js)
 // only in real games against the CPU (not practice, tutorials, drills or two-player)
-const hxOn=()=>hxS()>0&&G&&G.live&&P&&!G.tut&&!G.prac&&!G.drill&&!(typeof p2on=='function'&&p2on());
+const hxOn=()=>hxS()>0&&G&&(G.live||G.drill&&G.drill.street)&&P&&!G.tut&&!G.prac&&(!G.drill||!!G.drill.street)&&!(typeof p2on=='function'&&p2on());   // pickup football counts (N12)
 const hxCB=p=>p&&p.t=='C'&&p.pos=='CB';
 
 // Trades: the new levels trade as tough as Legend (the trade margin list only had four levels).
