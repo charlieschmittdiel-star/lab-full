@@ -80,3 +80,43 @@ function t13FaceUp(e){const s=G.dir[e.t];e.fa=Math.atan2((e.vy||0)*.15,s)}
 {const _st=hStep;hStep=function(dt){const b0=G&&G.b;const r=_st(dt);try{const b=G&&G.b;if(!b||b===b0||!b0||b.st!='held'||!b.h)return r;const h=b.h;
   const stole=(b0.st=='loose'&&(b0.stl===h||(b0.scoop&&b0.scoop.d===h)))||(b0.st=='pass'&&b0.fr&&b0.fr.t!==h.t);if(!stole)return r;
   const s=G.dir[h.t];if((h.vx||0)*s<0)h.vx*=T13S.drift;t13FaceUp(h);h.t13up=T13S.turn}catch(err){console.error(err)}return r}}
+// ---------- 3. mismatches: go after size and overall advantages ----------
+// post: inches taller than his defender; iso: overall rating above him. A switch onto a smaller or worse man is the
+// usual way one shows up, but a small lineup against a big one makes them too.
+function t13MM(r){const g=t13Guard(r);if(!g)return null;const M=T13.mm,ht=(r.p.ht||0)-(g.p.ht||0),ov=ovr(r.p)-ovr(g.p);
+ const post=ht>=M.ht?(ht-2)*.1+((r.p.sk.post||50)-55)*.006:0,iso=ov>=M.ovr?(ov-4)*.035:0;return{g,ht,ov,post:Math.max(0,post),iso:Math.max(0,iso),sc:Math.max(post,iso,0)}}
+// how much bigger / better this five is than the five guarding it (0 = not at all, 1 = a lot)
+function t13Lean(k){const A=onT(k),B=onT(opp(k));if(!A.length||!B.length)return{size:0,ovr:0};const av=(L,f)=>L.reduce((a,e)=>a+f(e.p),0)/L.length,M=T13.mm;
+ return{size:clamp((av(A,p=>p.ht||0)-av(B,p=>p.ht||0)-M.team[0])/(M.team[1]-M.team[0]),0,1),ovr:clamp((av(A,ovr)-av(B,ovr)-2)/6,0,1)}}
+// a bigger lineup plays inside (fewer threes), a better one attacks
+{const _om=offMod;offMod=function(k){const om=_om(k);try{if(!feat('mismatch')||!G||!G.ent||G.phase!='live'||G.drill)return om;const L=t13Lean(k);if(!L.size&&!L.ovr)return om;
+  return Object.assign({},om,{three:(om.three||1)*(1-.12*L.size),drive:(om.drive||1)*(1+.12*L.ovr+.06*L.size)})}catch(err){return om}}}
+// backing a smaller man down: step in toward the rim, then shoot over him (or kick it out if they double)
+function t13Post(e,dt){const s=G.dir[e.t],hx=hoopX(s),d=Math.hypot(e.x-hx,e.y-25);e.pst13-=dt;
+ const dbl=onT(opp(e.t)).filter(x=>dist(x,e)<4&&!t13Weak(x)).length>=2;
+ if(dbl&&rnd()<dt*3*IQ(e.t)){e.pst13=0;if(passBest(e,-.4))return}
+ if(d<6.5||e.pst13<=0||G.shot<2.5){e.pst13=0;e.act={k:'shot',t:0};return shoot(e,gauss()*.04)}
+ seek(e,hx-s*3.5,25+(e.y-25)*.6,.4)}
+function t13Hunt(e,dt){const b=G.b,s=G.dir[e.t],hx=hoopX(s),d=Math.hypot(e.x-hx,e.y-25),iq=IQ(e.t),M=T13.mm;if(Math.abs(e.x-hx)>40)return false;
+ if(b._h14!==e){b._h14=e;b._t14=0}else b._t14+=dt;
+ if(e.pst>0||e.drv>0||e.mv||e.euro||e.dkGo||(G.meter&&G.meter.e===e)||e.act&&['shot','gather','lay','dunk','fake','pass'].includes(e.act.k))return false;
+ e.cd.m14=(e.cd.m14||0)-dt;e.cd.p13=(e.cd.p13||0)-dt;e.cd.i13=(e.cd.i13||0)-dt;if(e.cd.m14>0)return false;e.cd.m14=.3;
+ const L=t13Lean(e.t),me=t13MM(e);
+ // he has the mismatch: post the little man / take the worse man one on one
+ if(me&&me.post>0&&d>M.post[0]&&d<M.post[1]&&e.cd.p13<=0&&G.shot>5&&rnd()<(.35+.4*iq)*(1+L.size*.5)*Math.min(1,me.post*3)){
+  e.cd.p13=M.postCD;e.pst13=M.postT[0]+rnd()*(M.postT[1]-M.postT[0]);if(e.hold=='live')e.hold=null;if(typeof aiFx=='function')aiFx(e,'POST UP');return true}
+ if(me&&me.iso>0&&!e.hold&&d>M.iso[0]&&d<M.iso[1]&&e.cd.i13<=0&&t13Lane(e)<=1&&rnd()<(.25+.35*iq)*(1+L.ovr*.5)*Math.min(1,me.iso*4)){
+  e.cd.i13=M.isoCD;e.drv=1.4;return true}
+ // a teammate has a better one: get him the ball
+ if(b._t14<.4)return false;const mine=me?me.sc:0;let best=null,bs=.12;
+ onT(e.t).forEach(r=>{if(r===e||t13Air(r))return;const m=t13MM(r);if(!m||m.sc<mine+.1)return;const dr=Math.hypot(r.x-hx,r.y-25);if(m.post>=m.iso&&dr>14)return;if(dr>27)return;
+  const risk=passRisk(e,r);if(risk>.3)return;const sc=m.sc-risk;if(sc>bs){bs=sc;best=r}});
+ if(best&&rnd()<.3*M.feed*iq*(1+Math.max(L.size,L.ovr)*.5)){passTo(e,best);return true}
+ return false}
+{const _h=handlerAI;handlerAI=function(e,dt){try{if(feat('mismatch')&&G.phase=='live'&&!G.drill&&!t13U(e)&&G.b.st=='held'&&G.b.h===e){
+   if(e.pst13>0){t13Post(e,dt);return}if(t13Hunt(e,dt))return}else if(e.pst13>0)e.pst13=0}catch(err){console.error(err)}return _h(e,dt)}}
+// off the ball: a man with a size mismatch goes to the block on his side and calls for it
+{const _o=offAI;offAI=function(e,dt){const r=_o(e,dt);try{if(e.pst13>0&&!(G.b.st=='held'&&G.b.h===e))e.pst13=0;if(!feat('mismatch')||G.phase!='live'||G.drill||t13U(e))return r;const b=G.b;
+  if(b.st!='held'||b.h.t!==e.t||b.h===e||e.scr>0||e.roll>0||e.cut>0||e.pst>0)return r;const s=G.dir[e.t],hx=hoopX(s);if(Math.abs(b.h.x-hx)>40)return r;
+  e.cd.o14=(e.cd.o14||0)-dt;if(e.cd.o14<=0){e.cd.o14=.5;const m=t13MM(e);e.blk14=m&&m.post>.15&&Math.hypot(e.x-hx,e.y-25)<24&&rnd()<.4+.5*IQ(e.t)?(e.y<25?18:32):0}
+  if(e.blk14)seek(e,hx-s*7,e.blk14,.85)}catch(err){}return r}}
