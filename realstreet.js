@@ -1,7 +1,7 @@
 'use strict';
 // Street basketball and street soccer on the REAL game engines. The pickup games in the Neighborhood used to be small
 // top-down copies (smini.js); now the park opens the real Hardwood Lab court (hoops/street.html) or the real Pitch Lab
-// pitch (soccer/street.html) in a frame on top of the map, plays a 2 on 2 or a 5 a side there with your career ratings
+// pitch (soccer/street.html) in a frame on top of the map, plays a half-court 2 on 2 or a street soccer game there with your career ratings
 // and the crew's level, and takes the result back: the same money, fame, record and news as before (street.js). There is
 // no setting to turn on and nothing to switch to; it simply happens when you start the game. If the real game cannot
 // load for any reason, the old top-down version opens instead. Pickup football is not touched.
@@ -42,7 +42,7 @@ addEventListener('message',e=>{const m=e.data;if(!RSG||!m||!m.street||e.source!=
   if(m.t=='done'){if(RSG.done)return;RSG.done=1;const c=RSG.c;rsgClose();hdStreetDone(c,Math.max(0,+m.us||0),Math.max(0,+m.them||0),!!m.forfeit,Array.isArray(m.lines)?m.lines.slice(0,5).map(String):[])}}
  catch(x){console.error(x)}});
 // the new rules, in the crew list on the map
-SG.hoops.fmt='2 on 2 on the real Hardwood Lab court: the real dribbling, shot meter, steals, blocks, rebounds, fouls and shot clock. First to 15 points (twos and threes), or the leader when the clock runs out.';
+SG.hoops.fmt='2 on 2 half court on the real Hardwood Lab court: the real dribbling, shot meter, steals, blocks, rebounds, fouls and shot clock. Checked up top after every dead ball; take it back past the arc after a steal or a defensive rebound. First to 11 points (twos and threes), or the leader when the clock runs out.';
 SGKEYS.hoops='The same controls as a Hardwood Lab game (shown when you start). Esc pauses and lets you leave.';
 SG.soc.fmt='5 a side (a keeper and four) on the real Pitch Lab pitch: the real passing, shooting, tackles, keepers, fouls and throw-ins. First to 3 goals, or whoever is ahead after two short halves.';
 SGKEYS.soc='The same controls as a Pitch Lab match (shown when you start). Esc pauses and lets you leave.';
