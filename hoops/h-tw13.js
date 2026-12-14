@@ -61,3 +61,22 @@ function t13Pay(e,dt){const b=G.b,s=G.dir[e.t],hx=hoopX(s),iq=IQ(e.t),X=T13.x;if
    const shooting=G.meter&&G.meter.e===h||h.act&&['shot','gather','lay','dunk'].includes(h.act.k);
    if(!shooting&&(t13Slow(h)||t13Air(h)||h.hitT>0)&&dist(e,h)<T13.x.stlR){const near=onT(e.t).filter(x=>!t13U(x)&&!t13Weak(x)).sort((a,c)=>dist(a,h)-dist(c,h))[0];
     if(near===e||e.man===h){seek(e,h.x,h.y,1.05);if(dist(e,h)<3.2&&rnd()<dt*T13.x.stlRate*IQ(e.t))stealTry(e);return}}}}catch(err){console.error(err)}return _d(e,dt)}}
+// ---------- 2. steals: turn toward the ball, then up the floor ----------
+// The figure faces left or right by cos(fa), and fa follows the way he moves, so a defender sliding or running away
+// from the ball reached (and scooped the ball) behind his back, and a defender who stole it while retreating kept
+// facing his own basket. Now: while reaching he faces the ball; while a stolen ball pops into his hands he faces it;
+// when he gets it he turns toward the basket he's now attacking and stops drifting backward.
+const T13S={reach:.5,turn:.35,drift:.3};
+function t13FaceTo(e,x,y){const dx=x-e.x,dy=y-e.y;if(Math.hypot(dx,dy)<.05)return;
+ // straight up or down the screen: keep the side he already faces
+ const side=Math.abs(dx)<.25?(Math.cos(e.fa||0)>=0?.25:-.25):dx;e.fa=Math.atan2(dy,side)}
+function t13FaceUp(e){const s=G.dir[e.t];e.fa=Math.atan2((e.vy||0)*.15,s)}
+{const _ma=moveAll;moveAll=function(dt,slow){const r=_ma(dt,slow);try{if(!G||!G.ent)return r;const b=G.b;
+  G.ent.forEach(e=>{
+   if(e.t13up>0){e.t13up-=dt;if(b.st=='held'&&b.h===e&&Math.cos(e.fa||0)*G.dir[e.t]<0&&Math.hypot(e.vx||0,e.vy||0)<topSpd(e)*.6)t13FaceUp(e);return}
+   if(b.st=='loose'&&b.scoop&&b.scoop.d===e)return t13FaceTo(e,b.x,b.y);
+   if(e.act&&e.act.k=='reach'&&e.act.t<T13S.reach){if(b.st=='held'&&b.h&&b.h.t!==e.t)t13FaceTo(e,b.x,b.y);else if(b.st=='loose'&&b.stl===e)t13FaceTo(e,b.x,b.y)}})}catch(err){console.error(err)}return r}}
+// the moment he comes up with it (a steal, a strip or a picked-off pass)
+{const _st=hStep;hStep=function(dt){const b0=G&&G.b;const r=_st(dt);try{const b=G&&G.b;if(!b||b===b0||!b0||b.st!='held'||!b.h)return r;const h=b.h;
+  const stole=(b0.st=='loose'&&(b0.stl===h||(b0.scoop&&b0.scoop.d===h)))||(b0.st=='pass'&&b0.fr&&b0.fr.t!==h.t);if(!stole)return r;
+  const s=G.dir[h.t];if((h.vx||0)*s<0)h.vx*=T13S.drift;t13FaceUp(h);h.t13up=T13S.turn}catch(err){console.error(err)}return r}}
