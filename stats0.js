@@ -89,12 +89,25 @@ function MC(p){return DS2()?fs(p,'man'):p.o}
 function PRC(p){return DS2()?fs(p,'prc'):p.o}
 
 // Scramble drill: when the QB breaks the pocket, receivers work toward the side he's rolling to, come back toward him if they're
-// deep, stay in his throwing range and vision, and look for grass away from defenders and from each other.
-function scrSpot(r,qb,L,d,D,O){const yq=clamp(qb.y+(qb.vy||0)*.9,4,49),rg=thRange(qb)-3,cov=D.filter(p=>!(p.rush&&!p.eng)),mates=O.filter((o,i)=>i>0&&i<6&&o!==r&&o.fl);let bs=-1e9,bt=null;
- for(const dx of[-8,-4,0,4,8])for(const dy of[-14,-9,-5,0,5,9,14]){const x=clamp(r.x+d*dx,2,118),y=clamp(r.y+dy,2,51),f=(x-L)*d,dq=Math.hypot(x-qb.x,y-qb.y);if(f<2||dq<5||dq>rg)continue;
-  const open=Math.min(6,...cov.map(p=>Math.hypot(p.x-x,p.y-y))),crowd=mates.reduce((a,o)=>a+Math.max(0,6-Math.hypot(o.fl[0]-x,o.fl[1]-y)),0),
-   sc=open-Math.abs(y-yq)*.26-Math.hypot(x-r.x,y-r.y)*.05-Math.max(0,f-16)*.15-Math.abs(dq-13)*.04-crowd*.35+(coneOff(qb,x,y)<=0?1.4:0);if(sc>bs){bs=sc;bt=[x,y]}}
+// deep, stay in his throwing range and vision, and look for grass away from defenders and from each other. Each receiver
+// keeps his own patch of grass: he stays well clear of where his teammates are and where they're heading (no bunching
+// up), spreads across the field instead of all crowding the QB's lane, and sticks with an open spot once he has one.
+function scrMates(r,O){const m=[];O.forEach((o,i)=>{if(i<1||i>5||o===r||o.eng||o.fall||o.gone)return;m.push([o.x,o.y]);if(o.fl)m.push([o.fl[0],o.fl[1]])});return m}
+function scrCrowd(m,x,y){let c=0;m.forEach(([a,b])=>{const dd=Math.hypot(a-x,b-y);if(dd<9)c+=(9-dd)*(dd<4?1.6:1)});return c}
+function scrSpot(r,qb,L,d,D,O){const yq=clamp(qb.y+(qb.vy||0)*.9,4,49),rg=thRange(qb)-3,cov=D.filter(p=>!(p.rush&&!p.eng)),mates=scrMates(r,O),cur=r.fl;let bs=-1e9,bt=null;
+ for(const dx of[-10,-6,-3,0,3,6,10])for(const dy of[-16,-11,-7,-3,0,3,7,11,16]){const x=clamp(r.x+d*dx,2,118),y=clamp(r.y+dy,2,51),f=(x-L)*d,dq=Math.hypot(x-qb.x,y-qb.y);if(f<2||dq<5||dq>rg)continue;
+  const open=Math.min(7,...cov.map(p=>Math.hypot(p.x+(p.vx||0)*.4-x,p.y+(p.vy||0)*.4-y))),crowd=scrCrowd(mates,x,y),
+   sc=open-Math.max(0,Math.abs(y-yq)-6)*.2-Math.hypot(x-r.x,y-r.y)*.05-Math.max(0,f-16)*.15-Math.abs(dq-13)*.04-crowd*.32+(coneOff(qb,x,y)<=0?1.4:0)+(cur&&Math.hypot(cur[0]-x,cur[1]-y)<2.5?.6:0);if(sc>bs){bs=sc;bt=[x,y]}}
  return bt||[r.x+d*2,clamp(r.y+(yq-r.y)*.3,2,51)]}
+
+// QB scramble (he's crossed the line and is running): blockers don't all go after the same defender. A defender that a
+// closer teammate is already taking is worth much less, and so is one far from the QB. A blocker with nobody worth
+// blocking runs ahead of the QB into his own lane of open field instead of joining the pile.
+function scBlkPen(o,p,O,c){return(O.some(q=>q!==o&&q!==c&&!q.eng&&q.tg===p&&dist(q,p)<dist(o,p))?8:0)+(p.eng&&p.eng!==o?3:0)+Math.max(0,dist(p,c)-14)*.35}
+function scLead(o,c,O,D,d,dt){o.lt=(o.lt||0)-dt;if(!(o.lt>0)||!o.lead){o.lt=.3;const m=[];O.forEach(q=>{if(q===o||q===c||q.fall||q.gone)return;m.push([q.x,q.y]);if(q.lead&&!q.tg)m.push(q.lead)});let bs=-1e9,bt=null;
+  for(const ax of[3,6,9,13])for(const ay of[-12,-8,-4,0,4,8,12]){const x=clamp(c.x+d*ax+(c.vx||0)*.3,1,119),y=clamp(c.y+ay,1.5,51.5),open=Math.min(8,...D.map(p=>Math.hypot(p.x-x,p.y-y)));
+   const sc=-Math.hypot(x-o.x,y-o.y)*.12-scrCrowd(m,x,y)*.4-Math.abs(ay)*.06+(8-open)*.25;if(sc>bs){bs=sc;bt=[x,y]}}o.lead=bt}
+ if(o.lead)mv(o,o.lead[0],o.lead[1],o.spd,dt)}
 
 // Where an off-target throw goes: near where he aimed, missed long, short or to one side. A miss bigger than about
 // three yards can't be caught (the receiver can't get a hand on it); a smaller one still can. Old behavior when off.

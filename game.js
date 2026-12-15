@@ -138,18 +138,18 @@ function step(dt){
  O.forEach((r,i)=>{if(i==0||r==c||r.eng||isBl(r,i))return;
   if((b.st=='air'&&b.tgt==r)||(b.st=='tip'&&Math.hypot(r.x-b.tx,r.y-b.ty)<9))mv(r,b.tx,b.ty,r.spd,dt);
   else if(u&&CAR()&&r.pid===R.me&&im&&!autoMode())mv(r,r.x+ix*5,r.y+iy*5,r.spd,dt);
-  else if(P.sd&&b.st=='qb'&&i<6){r.ft-=dt;if(!(r.ft>0)&&FT('scrd')){r.ft=.25;r.fl=scrSpot(r,qb,L,d,D,O)}else if(!(r.ft>0)){r.ft=.3;let bs=-9,bt=null;for(const dx of[0,3,6])for(const dy of[-8,-4,0,4,8]){const x=clamp(r.x+d*dx,2,118),y=clamp(r.y+dy,2,51),f=(x-L)*d,dq=Math.hypot(x-qb.x,y-qb.y);if(f<3||dq<5||dq>32)continue;const sc=Math.min(10,...D.map(p=>Math.hypot(p.x-x,p.y-y)))-Math.abs(dq-14)*.1;if(sc>bs){bs=sc;bt=[x,y]}}r.fl=bt||[r.x+d*3,r.y]}mv(r,r.fl[0],r.fl[1],r.spd,dt)}
+  else if(P.sd&&b.st=='qb'&&i<6){r.ft-=dt;if(!(r.ft>0)&&FT('scrd')){r.ft=.25;r.fl=scrSpot(r,qb,L,d,D,O)}else if(!(r.ft>0)){r.ft=.3;let bs=-1e9,bt=null;const sm=scrMates(r,O);for(const dx of[0,3,6])for(const dy of[-8,-4,0,4,8]){const x=clamp(r.x+d*dx,2,118),y=clamp(r.y+dy,2,51),f=(x-L)*d,dq=Math.hypot(x-qb.x,y-qb.y);if(f<3||dq<5||dq>32)continue;const sc=Math.min(10,...D.map(p=>Math.hypot(p.x-x,p.y-y)))-Math.abs(dq-14)*.1-scrCrowd(sm,x,y)*.3;if(sc>bs){bs=sc;bt=[x,y]}}r.fl=bt||[r.x+d*3,r.y]}mv(r,r.fl[0],r.fl[1],r.spd,dt)}
   else if(r.ri<r.route.length){const w=r.route[r.ri];mv(r,w[0],w[1],r.spd,dt);if(r.vx||r.vy){const mm=Math.hypot(r.vx,r.vy);r.ld=[r.vx/mm,r.vy/mm]}if(Math.hypot(w[0]-r.x,w[1]-r.y)<.4){r.ri++;r.brk=.55;if(r.pid!==R.me||!CAR())aiWrFake(r)}}
   else if(P.run&&i==P.ho&&b.st=='qb')mv(r,L-1*d,r.y,6,dt);
   else if(i<6&&!P.run){let l=r.ld||[d,0];if((r.y<3&&l[1]<0)||(r.y>50&&l[1]>0))l=r.ld=[d,0];mv(r,r.x+l[0]*4,r.y+l[1]*4,r.spd*(FT('nfl')&&rSettle(r,d)?.4:1),dt)}else r.vx=r.vy=0});
- const tg0=c||qb;
+ const tg0=c||qb,scQ=P.scr&&!P.kr&&c===qb;
  O.forEach((o,i)=>{if(o==c||!isBl(o,i))return;const oo=BR(o)-bPen(o);
   if(!o.eng){o.rt=(o.rt||0)-dt;if(o.rt<=0||!o.tg){o.rt=.15;let best=null,bs=1e9;
    D.forEach(p=>{if(!(P.run||P.scr||p.rush||dist(p,o)<3||dist(p,qb)<7))return;
-    const sc=dist(p,o)+(p.eng&&p.eng!=o?5:0)+(!P.run&&!P.scr&&!p.rush?3:0)-(o.blk>=0&&D[o.blk]==p?6:0)-(p.cool>0?2:0);if(sc<bs){bs=sc;best=p}});
-   if(best)o.tg=best}}
+    const sc=dist(p,o)+(p.eng&&p.eng!=o?5:0)+(!P.run&&!P.scr&&!p.rush?3:0)-(o.blk>=0&&D[o.blk]==p?6:0)-(p.cool>0?2:0)+(scQ?scBlkPen(o,p,O,c):0);if(sc<bs){bs=sc;best=p}});
+   if(scQ&&bs>14&&!o.eng)best=null;if(best||scQ)o.tg=best}}
   if(o.help){const h=o.help;if(P.run||P.scr||!h.eng||h.helper!==o||D.some(p=>p.rush&&!p.eng&&p.cool<=0)){o.help=null;if(h.helper===o)h.helper=null}else{const k=Math.hypot(tg0.x-h.x,tg0.y-h.y)||1;mv(o,h.x+(tg0.x-h.x)/k*1.1,h.y+(tg0.y-h.y)/k*1.1+(o.y>h.y?.9:-.9),o.spd,dt);return}}
-  const t=o.eng||o.tg;if(!t)return;
+  const t=o.eng||o.tg;if(!t){if(scQ)scLead(o,c,O,D,d,dt);return}
   if(o.eng){t.mt-=dt;const tp=clamp((P.t-2.8)/2.5,0,1);let f=clamp(.11+(RR(t)-oo)/120+tp*.15+(t.i==1||t.i==2?.06:0),0,.8);if(t.ml>0&&t.mv=='bull')f=Math.min(.9,f+.2);if(t.helper)f*=.6;if(!P.run&&!P.scr&&P.t<.35)f=Math.max(f,.25);let hit=0;
    if(t.mt<=0){t.mt=1.1+rnd()*.6;t.mv=['bull','swim','rip','spin'][rnd()*4|0];o.mv=['anchor','punch','slide'][rnd()*3|0];t.ml=o.ml=.7;
     hit=rnd()<clamp(.14+0+tp*.14+(t.i==0||t.i==3?.05:0)+(RR(t)-oo)/100-(t.helper?.1:0)-(t.mv=='bull'&&o.mv=='anchor'?.15:0)-(t.mv=='swim'&&o.mv=='punch'?.12:0)-(t.mv=='rip'&&o.mv=='slide'?.12:0)-(t.mv=='spin'?.06:0),.05,.7)}
