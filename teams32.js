@@ -1,7 +1,7 @@
 'use strict';
 // Gridiron Lab: a real-feeling league of 32 teams (F5).
-// 32 original teams (real cities, made-up nicknames, abbreviations and colors; no real logos or names of real clubs),
-// four to a division. A brand-new league or career starts with these teams and asks which one is yours: in a league you
+// 32 real teams (real cities and nicknames, abbreviations and approximate colors; no logos), four to a division in
+// the real conference and division order. A brand-new league or career starts with these teams and asks which one is yours: in a league you
 // take over that team's roster too; in a career you play for it. Team colors already flow into the uniforms, end zones,
 // scoreboard and menus (they all read the team's colors), and the menu badge shows your abbreviation.
 // Older saves keep their teams exactly as they are; Team settings has a button to switch the other 31 teams over.
@@ -10,16 +10,16 @@
 const TM32_ON=1;
 // [city, nickname, abbreviation, [jersey, trim, stripe]]; every four in a row are a division (east first, then west)
 const TM32=[
- ['Boston','Tide','BOS',['#0e7490','#0c2340','#f5f5f4']],['Brooklyn','Bridges','BKN',['#27272a','#09090b','#f59e0b']],['Philadelphia','Liberty','PHI',['#1d4ed8','#172554','#dc2626']],['Baltimore','Crabs','BAL',['#ea580c','#431407','#facc15']],
- ['Pittsburgh','Ironmen','PIT',['#57534e','#1c1917','#fbbf24']],['Cleveland','Rockers','CLE',['#9a3412','#1c1917','#fb923c']],['Buffalo','Blizzard','BUF',['#38bdf8','#0c4a6e','#f8fafc']],['Detroit','Motors','DET',['#334155','#0f172a','#22d3ee']],
- ['Atlanta','Peaches','ATL',['#fb923c','#7c2d12','#fef3c7']],['Nashville','Rhythm','NSH',['#7c3aed','#2e1065','#fbbf24']],['Charlotte','Stingers','CHA',['#0d9488','#134e4a','#facc15']],['Jacksonville','Mantas','JAX',['#0891b2','#083344','#fde047']],
- ['Miami','Tropics','MIA',['#ec4899','#831843','#2dd4bf']],['Tampa Bay','Cannons','TB',['#b91c1c','#450a0a','#d6d3d1']],['Orlando','Comets','ORL',['#2563eb','#1e1b4b','#f472b6']],['New Orleans','Krewe','NO',['#a16207','#1c1917','#a855f7']],
- ['Chicago','Gales','CHI',['#1e40af','#0f172a','#ef4444']],['Milwaukee','Muskies','MIL',['#15803d','#052e16','#fde68a']],['Minneapolis','Frost','MIN',['#60a5fa','#1e3a8a','#e0f2fe']],['St. Louis','Archers','STL',['#dc2626','#1e3a8a','#fef08a']],
- ['Kansas City','Mustangs','KC',['#c2410c','#1f2937','#fde047']],['Dallas','Outlaws','DAL',['#78350f','#1c1917','#e7e5e4']],['Houston','Drillers','HOU',['#0f766e','#042f2e','#f97316']],['San Antonio','Rattlers','SA',['#a3a3a3','#262626','#22c55e']],
- ['Denver','Peaks','DEN',['#0369a1','#082f49','#fb923c']],['Portland','Loggers','POR',['#365314','#1a2e05','#f97316']],['Phoenix','Mirage','PHX',['#d97706','#451a03','#7c3aed']],['Las Vegas','Jackpots','LV',['#facc15','#18181b','#dc2626']],
- ['Los Angeles','Waves','LA',['#06b6d4','#1e3a8a','#fde047']],['San Diego','Surf','SD',['#f43f5e','#4c0519','#fef3c7']],['San Francisco','Fog','SF',['#94a3b8','#1e293b','#f97316']],['Seattle','Orcas','SEA',['#111827','#030712','#34d399']]];
+ ['Buffalo','Bills','BUF',['#00338d','#00214f','#c60c30']],['Miami','Dolphins','MIA',['#008e97','#005a63','#fc4c02']],['New England','Patriots','NE',['#002244','#001428','#c60c30']],['New York','Jets','NYJ',['#125740','#0b3a29','#f5f5f4']],
+ ['Baltimore','Ravens','BAL',['#241773','#140c45','#9e7c0c']],['Cincinnati','Bengals','CIN',['#fb4f14','#1c1917','#f5f5f4']],['Cleveland','Browns','CLE',['#5a2d0c','#311d00','#ff3c00']],['Pittsburgh','Steelers','PIT',['#1c1917','#000000','#ffb612']],
+ ['Houston','Texans','HOU',['#03202f','#011520','#a71930']],['Indianapolis','Colts','IND',['#002c5f','#001a3a','#f5f5f4']],['Jacksonville','Jaguars','JAX',['#006778','#00424d','#d7a22a']],['Tennessee','Titans','TEN',['#4b92db','#0c2340','#c8102e']],
+ ['Denver','Broncos','DEN',['#fb4f14','#002244','#f5f5f4']],['Kansas City','Chiefs','KC',['#e31837','#7a0d20','#ffb81c']],['Las Vegas','Raiders','LV',['#1c1917','#000000','#a5acaf']],['Los Angeles','Chargers','LAC',['#0080c6','#002a5e','#ffc20e']],
+ ['Dallas','Cowboys','DAL',['#003594','#041e42','#869397']],['New York','Giants','NYG',['#0b2265','#06153d','#a71930']],['Philadelphia','Eagles','PHI',['#004c54','#00292d','#a5acaf']],['Washington','Commanders','WAS',['#5a1414','#2d0a0a','#ffb612']],
+ ['Chicago','Bears','CHI',['#0b162a','#060c18','#c83803']],['Detroit','Lions','DET',['#0076b6','#004a73','#b0b7bc']],['Green Bay','Packers','GB',['#203731','#10201c','#ffb612']],['Minnesota','Vikings','MIN',['#4f2683','#2f1650','#ffc62f']],
+ ['Atlanta','Falcons','ATL',['#a71930','#1c1917','#a5acaf']],['Carolina','Panthers','CAR',['#0085ca','#101820','#bfc0bf']],['New Orleans','Saints','NO',['#d3bc8d','#101820','#a07f2a']],['Tampa Bay','Buccaneers','TB',['#d50a0a','#34302b','#ff7900']],
+ ['Arizona','Cardinals','ARI',['#97233f','#5c1226','#f5f5f4']],['Los Angeles','Rams','LAR',['#003594','#001e5a','#ffd100']],['San Francisco','49ers','SF',['#aa0000','#6d0000','#b3995d']],['Seattle','Seahawks','SEA',['#002244','#69be28','#a5acaf']]];
 const tmName=k=>TM32[k][0]+' '+TM32[k][1];
-const tmDiv=i=>['East Atlantic','East Great Lakes','East South','East Gulf','West Central','West Plains','West Mountain','West Pacific'][i>>2];
+const tmDiv=i=>['AFC East','AFC North','AFC South','AFC West','NFC East','NFC North','NFC South','NFC West'][i>>2];
 function tmPut(t,k){const m=TM32[k];t.n=tmName(k);t.ab=m[2];t.col=m[3].slice();t.tm=k}
 // a league made this page load (season 1, no games yet) gets the 32 teams; older saves are left alone
 function tmFresh(){return R&&R.lg&&R.season==1&&R.lg.wk==0&&!R.lg.po&&R.stage==null&&!R.tm32&&R.lg.t.every(t=>!t.w&&!t.l&&!t.t)&&Date.now()-(R.saved||0)<20000&&!(R.news||[]).length&&R.pts==3&&!Object.keys(R.depth||{}).length}
@@ -52,7 +52,7 @@ if(TM32_ON){
  // renaming your team drops the old abbreviation (unless the nickname is still one of the 32)
  {const _ts=teamSave;teamSave=function(...a){const t=R.lg.t[0],old=t.n;const r=_ts.apply(this,a);try{if(t.n!=old){const k=TM32.findIndex((m,i)=>tmName(i).toLowerCase()==t.n.toLowerCase());if(k>=0){t.ab=TM32[k][2];t.tm=k}else{t.ab=null}save()}}catch(e){}return r}}
  // older saves: a button in Team settings switches the other 31 teams to the new set
- {const _tu=teamUI;teamUI=function(...a){const r=_tu.apply(this,a);try{const b=$('modal').querySelector('.btns');if(b&&!R.tm32)b.insertAdjacentHTML('afterend',`<p>${B("if(confirm('Rename the other 31 teams to the new 32-team set? Your team keeps its name and colors.')){tmApplyAll(1);addNews('The league rebranded: 31 teams have new names and colors.');save();teamUI()}",'Switch the league to the 32-team set')}</p><p class="small dim">Gives every other team a real city, a nickname, an abbreviation and colors. Your team stays as it is.</p>`)}catch(e){}return r}}
+ {const _tu=teamUI;teamUI=function(...a){const r=_tu.apply(this,a);try{const b=$('modal').querySelector('.btns');if(b&&!R.tm32)b.insertAdjacentHTML('afterend',`<p>${B("if(confirm('Rename the other 31 teams to the new 32-team set? Your team keeps its name and colors.')){tmApplyAll(1);addNews('The league rebranded: 31 teams have new names and colors.');save();teamUI()}",'Switch the league to the 32-team set')}</p><p class="small dim">Gives every other team a real name, an abbreviation and colors. Your team stays as it is.</p>`)}catch(e){}return r}}
  // a brand-new league: give it the 32 teams and ask which one is yours
  try{if(tmFresh()){const custom=!!R.cust;tmApplyAll(custom);R.tmPick=custom?0:1;R.lg.t.forEach((t,i)=>t.r=Math.round(teamR(i)));save()}}catch(e){console.error(e)}
  {const _lb=lobby;lobby=function(...a){try{if(R&&R.tmPick&&!(G&&G.live))return tmPickUI()}catch(e){}return _lb.apply(this,a)}}
