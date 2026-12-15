@@ -21,8 +21,8 @@ function tptBanner(t,s){const w=$('wrap');if(!w)return;
   const st=document.createElement('style');st.textContent=`#tptb{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;text-align:center;pointer-events:none;opacity:0;font-family:"Trebuchet MS",sans-serif}
 #tptb .t{font:900 46px "Trebuchet MS",sans-serif;letter-spacing:2px;color:#fff;padding:6px 30px;background:#334155e6;border-radius:6px;transform:skewX(-8deg);text-shadow:0 3px 0 #0008;white-space:nowrap}
 #tptb .s{display:inline-block;margin-top:6px;font:700 15px "Trebuchet MS",sans-serif;color:#fff;background:#000b;padding:4px 14px;border-radius:12px}#tptb .s:empty{display:none}
-#tptb.show{animation:tptIn .5s ease-out forwards}
-@keyframes tptIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}60%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+#tptb.show{animation:tptIn 1.7s ease-out forwards}
+@keyframes tptIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
 @media (pointer:coarse){#tptb .t{font-size:32px}}
 html body.ui3 #tptb .t{font-family:var(--disp);font-style:italic;font-weight:800;letter-spacing:1px}`;document.head.appendChild(st)}
  const e=$('tptb');e.className='';void e.offsetWidth;e.querySelector('.t').textContent=t;e.querySelector('.s').textContent=s||'';e.className='show'}
@@ -47,9 +47,6 @@ function tptYes(){const k=P&&P.wk;$('modal').hidden=1;G.paused=0;
  if(!k||!callTO(0))return ui();   // callTO stops the clock, uses the timeout and shows the banner
  k.done=1;try{if(feat('pclock')){P.pcl=PCL_LEN;P.pcR=false;P.pcF=0}}catch(e){}
  G.msg='Timeout! The clock is stopped, so no time comes off for the walk-up, and you get a fresh play clock.';ui()}
-// The TIMEOUT banner stays at full strength for the whole stoppage (it no longer dims to 95% or fades out after the
-// pop-in). It is cleared as soon as the ball is live, so it doesn't sit over the play.
-{const _ui=ui;ui=function(...a){const r=_ui.apply(this,a);try{if(G&&G.phase=='play'){const e=$('tptb');if(e&&e.className)e.className=''}}catch(e){}return r}}
 {const _ta=tpApply;tpApply=function(){const k=P&&P.wk;
   try{if(k&&!k.done&&!k.asked&&G&&G.phase=='pre'&&!G.ch&&$('modal').hidden&&!G.paused&&tptOffer(k)){k.asked=1;tptAsk(k);return}}catch(e){console.error(e)}
   return _ta.apply(this,arguments)}}
