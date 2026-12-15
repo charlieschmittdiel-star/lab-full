@@ -68,6 +68,27 @@ function penApply(pn,k,x){const d=G.dir,L=P.L,own=d>0?10:110,gl=d>0?110:10,u=G.p
   txt=`${pn.n} on the defense. ${Math.max(0,yd)} yards${pn.first?', automatic first down':''}.`}
  G.next='same';G.msg='FLAG: '+txt;G.flag={x:fx,y:fy,t:0};G.phase='post';G.pt=2.4;P.rEnd=P.rT||0;
  xLog(`Flag: ${pn.n} on ${pn.s=='O'?(u?'your offense':G.opp.n):(u?G.opp.n:'your defense')}.`);xMom(pn.s=='O'?u:!u,-5);sfx('flag');save();ui()}
+// ---------- declining penalties ----------
+// The team that was fouled chooses: take the penalty, or decline it and keep the result of the play.
+// You choose when your side was fouled (CPU teams pick the better deal); career mode and the tutorial just pick the better deal.
+function penPlayV(k,x){const L=P.L,g=Math.round(((x==null?L:x)-L)*G.dir);if(k=='td')return 99;let v=k=='inc'?0:g;if(k!='inc'&&g>=G.ytg)v+=6;else v-=(G.down>=4?25:4);return v}
+function penGainOff(pn){const d=G.dir,L=P.L,gl=d>0?110:10;let nl;if(pn.spot!=null){nl=clamp(pn.spot,11,109);if((nl-gl)*d>=-1)nl=gl-d}else{const base=pn.from!=null?pn.from:L,tg=(gl-base)*d;nl=base+d*Math.min(pn.y,tg/2)}return Math.round((nl-L)*d)}
+function penAcceptBetter(pn,k,x){const pv=penPlayV(k,x);
+ if(pn.s=='D'){const yd=penGainOff(pn);return yd+((pn.first||yd>=G.ytg)?6:0)>=pv}
+ return -pn.y-(pn.lod?4:0)<=pv}
+function penChoice(pn,k,x){const userFouled=(pn.s=='D')==(G.poss=='U');
+ if(userFouled&&!CAR()&&!G.tut)return'ask';
+ return penAcceptBetter(pn,k,x)?'accept':(userFouled?'decline':'cpu')}
+function penPlayTxt(k,x){const g=Math.round(((x==null?P.L:x)-P.L)*G.dir);return k=='td'?'touchdown':k=='inc'?'incomplete pass':k=='sack'?`sack for a loss of ${Math.max(0,-g)}`:g>=0?`gain of ${g}`:`loss of ${-g}`}
+function penAsk(pn,k,x){const u=G.poss=='U',yy=pn.s=='O'?Math.max(0,Math.min(pn.y,Math.floor((P.L-(G.dir>0?10:110))*G.dir/2))):Math.max(0,penGainOff(pn));
+ G.penQ={pn,k,x};G.phase='pen';G.run=false;P.penDone=1;G.flag={x:P.b.x||P.L,y:P.b.y||26.5,t:0};sfx('flag');
+ G.msg=`FLAG: ${pn.n} on the ${pn.s=='O'?'offense':'defense'}. Accept it (${yy} yards${pn.s=='O'?', replay the down':pn.first?', automatic first down':''}) or decline it and keep the play (${penPlayTxt(k,x)})?`;ui()}
+function penNote(pn,cpu){P.penDone=1;P.penNote=cpu?`${G.opp.n} decline the ${pn.n.toLowerCase()} penalty.`:`Penalty declined (${pn.n}).`}
+function penDecide(acc){const q=G.penQ;if(!q||G.phase!='pen')return;G.penQ=null;G.phase='play';P.penDone=1;P.xtra=0;
+ if(acc)P.penAcc=q.pn;else penNote(q.pn,false);endPlay(q.k,q.x)}
+{const _u=ui;ui=function(...a){const r=_u.apply(this,a);try{if(G&&G.phase=='pen'&&G.penQ){showEl('top',1,'flex');showEl('pre',1,'flex');showEl('snap',0);showEl('pb',0);showEl('pbb',0);showEl('hint',1);$('dctl').style.display='none';$('act').style.visibility='hidden';
+ $('hint').textContent=G.msg;$('plays').innerHTML='<button data-a="penacc">Accept the penalty</button><button data-a="pendec">Decline it</button>'}}catch(e){}return r}}
+$('plays').addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('[data-a="penacc"],[data-a="pendec"]');if(el)penDecide(el.dataset.a=='penacc')});
 // ---------- live fumbles ----------
 function xFumRoll(k){const c=k=='sack'?P.off[0]:P.b.c;if(!c||P.dv)return false;let p=NF(.009,.013)-((DS2()?fs(c,'bsc'):c.sk&&c.sk.str||60)-60)*.00012+(feat('weather')?(G.wx=='rain'?.012:G.wx=='snow'?.006:0):0);if(k=='sack')p+=.03;return rnd()<Math.max(.003,p)}
 function looseStart(c,k){const a=rnd()*Math.PI*2,s=3+rnd()*4;P.b={st:'loose',x:c.x,y:c.y,vx:Math.cos(a)*s+(c.vx||0)*.3,vy:Math.sin(a)*s*.7+(c.vy||0)*.3,t:0,z:.8,fum:c};P.lt=0;P.sackFum=k=='sack'?1:0;
@@ -111,9 +132,10 @@ $('snap').onclick=()=>snap();
 {const _ep=endPlay;endPlay=function(k,x){if(!P||P.over)return;
  if(P.lfok){P.lfok=0;const u=G.poss=='U',L0=P.L,d=G.dir;_ep(k,x);try{xAfter(k,x,u,L0,d)}catch(e){console.error(e)}return}
  if(P.b.st=='loose')return;
- if(feat('fumble')&&!P.knl&&!P.spk&&!P.slid&&!G.two&&(k=='fum'||((k=='tackle'||k=='sack')&&!P.oob&&xFumRoll(k)))){const c=k=='sack'?P.off[0]:P.b.c;if(c&&!c.gone)return looseStart(c,k)}
- if(feat('pen')&&!P.kr&&!G.two&&!P.knl&&!P.spk&&!P.slid){const pn=penRoll(k,x);if(pn)return penApply(pn,k,x)}
- const u=G.poss=='U',L0=P.L,d=G.dir;_ep(k,x);try{xAfter(k,x,u,L0,d)}catch(e){console.error(e)}}}
+ if(P.penAcc){const pn=P.penAcc;P.penAcc=null;return penApply(pn,k,x)}
+ if(feat('fumble')&&!P.penDone&&!P.knl&&!P.spk&&!P.slid&&!G.two&&(k=='fum'||((k=='tackle'||k=='sack')&&!P.oob&&xFumRoll(k)))){const c=k=='sack'?P.off[0]:P.b.c;if(c&&!c.gone)return looseStart(c,k)}
+ if(feat('pen')&&!P.penDone&&!P.kr&&!G.two&&!P.knl&&!P.spk&&!P.slid){const pn=penRoll(k,x);if(pn){const c=penChoice(pn,k,x);if(c=='ask')return penAsk(pn,k,x);if(c=='accept')return penApply(pn,k,x);penNote(pn,c=='cpu')}}
+ const u=G.poss=='U',L0=P.L,d=G.dir;_ep(k,x);try{xAfter(k,x,u,L0,d);if(P.penNote){if(P.over){G.msg=P.penNote+' '+G.msg;xLog(P.penNote)}P.penNote=null}}catch(e){console.error(e)}}}
 {const _ir=intReturn;intReturn=function(l,dd){const u=G.poss=='U',q=P.passer||P.off[0];_ir(l,dd);xMom(u,-20);sfx('roar');xLog(`${xNm(q)} is picked off by ${xNm(dd)}!`)}}
 function xAfter(k,x,u,L0,d){P.rEnd=P.rT||0;if(feat('pbp'))xCall(k,x,u,L0,d);sfx('whistle');
  if(k=='td'){sfx('horn');xMom(u,22);if(u)xConf();buzz(60);const c=P.b.c;if(feat('celeb')&&c&&!c.fall){G.cel={p:c,t:0,ty:['jump','spike','dance','spin','flex'][rnd()*5|0]};G.pt=Math.max(G.pt,3)}}
