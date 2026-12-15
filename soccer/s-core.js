@@ -57,7 +57,12 @@ const teamPl=t=>R.pl.filter(p=>p.tid===t);
 const payroll=t=>teamPl(t).reduce((a,p)=>a+p.sal,0);
 // the starting eleven for a formation: the best player for each slot (by position fit), then the bench
 function fitFor(p,pos){if(pos=='GK')return p.pos=='GK'?ovr(p):-99;if(p.pos=='GK')return -99;const near={CB:['FB'],FB:['CB','WG'],CM:['WG','ST'],WG:['FB','CM','ST'],ST:['WG','CM']};const o=ovrOf({pos,sk:p.sk});return p.pos==pos?o+2:near[pos].includes(p.pos)?o-2:o-8}
-function lineup(t){const T=R.t[t],F=FORMS[T.form||'4-4-2'],pl=teamPl(t).filter(p=>!p.inj&&!(p.ban>0));const R0=R.xi&&R.xi[t];
+// the substitutes: a bench you picked yourself (R.bn[t], set on the squad page) wins over the best-rated players
+function lineup(t){const L=lineup0(t),pk=R.bn&&R.bn[t];if(!pk||!pk.length)return L;const pl=teamPl(t).filter(p=>!p.inj&&!(p.ban>0)),seen=new Set(),custom=[];
+ pk.forEach(id=>{const p=pl.find(q=>q.id===id);if(p&&!L.xi.includes(p)&&!seen.has(id)){seen.add(id);custom.push(p)}});
+ const rest=pl.filter(p=>!L.xi.includes(p)&&!seen.has(p.id)).sort((a,b)=>(b.pos=='GK'?1:0)-(a.pos=='GK'?1:0)||ovr(b)-ovr(a));
+ return{xi:L.xi,slots:L.slots,bench:custom.concat(rest).slice(0,7)}}
+function lineup0(t){const T=R.t[t],F=FORMS[T.form||'4-4-2'],pl=teamPl(t).filter(p=>!p.inj&&!(p.ban>0));const R0=R.xi&&R.xi[t];
  if(R0&&R0.length===11){const xi=R0.map(id=>pl.find(p=>p.id===id));if(xi.every(Boolean)){const rest=pl.filter(p=>!R0.includes(p.id)).sort((a,b)=>ovr(b)-ovr(a));return{xi,bench:rest.slice(0,7),slots:F}}}
  const used=new Set(),xi=[];F.forEach(([pos],i)=>{const c=pl.filter(p=>!used.has(p.id)).sort((a,b)=>fitFor(b,pos)-fitFor(a,pos))[0];xi[i]=c;if(c)used.add(c.id)});
  const bench=pl.filter(p=>!used.has(p.id)).sort((a,b)=>(b.pos=='GK'?1:0)-(a.pos=='GK'?1:0)||ovr(b)-ovr(a));const gk=bench.find(p=>p.pos=='GK');const b7=(gk?[gk]:[]).concat(bench.filter(p=>p!==gk)).slice(0,7);return{xi:xi.filter(Boolean),bench:b7,slots:F}}

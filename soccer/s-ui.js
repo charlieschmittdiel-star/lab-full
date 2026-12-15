@@ -74,12 +74,20 @@ let PICK=null;
 function squadUI(){PAGE='squad';const T=R.t[0],lu=lineup(0),xi=lu.xi,bench=lu.bench,others=teamPl(0).filter(p=>!xi.includes(p)&&!bench.includes(p));
  const row=(p,slot,i)=>`<tr class="click ${PICK===p.id?'sel':''}" onclick="pickP(${p.id})"><td>${slot||''}</td><td>${p.num}</td><td>${plink(p)}${p.inj?` <span class="inj">injured ${p.inj}</span>`:''}${p.ban?` <span class="inj">banned ${p.ban}</span>`:''}</td><td>${p.pos}</td><td>${p.age}</td><td>${ovrPill(ovr(p))}${slot&&slot!=p.pos&&slot!='Sub'?` <small>(${fitFor(p,slot)} here)</small>`:''}</td><td>${pot(p)}</td><td>${money(p.sal)}/yr</td><td>${p.exp}</td><td>${p.ss[SI.gp]}</td><td>${p.ss[SI.g]}</td><td>${p.ss[SI.a]}</td><td>${f1(avgRat(p))}</td></tr>`;
  shell(`<div class="head"><h1>Squad</h1><p>${teamPl(0).length} players · Wages ${money(payroll(0))} a season · ${R.pts} training points. Click two players to swap them.</p>
- <div class="row"><label>Formation <select onchange="R.t[0].form=this.value;R.xi[0]=null;hSave();squadUI()">${Object.keys(FORMS).map(f=>`<option ${T.form==f?'selected':''}>${f}</option>`).join('')}</select></label>${B('R.xi[0]=null;hSave();squadUI()','Pick the best eleven')}</div></div>
+ <div class="row"><label>Formation <select onchange="R.t[0].form=this.value;R.xi[0]=null;if(R.bn)R.bn[0]=null;hSave();squadUI()">${Object.keys(FORMS).map(f=>`<option ${T.form==f?'selected':''}>${f}</option>`).join('')}</select></label>${B('R.xi[0]=null;if(R.bn)R.bn[0]=null;hSave();squadUI()','Pick the best eleven')}</div></div>
  <div class="card"><div class="tw"><table class="t"><tr><th>Slot</th><th>#</th><th>Name</th><th>Pos</th><th>Age</th><th>Ovr</th><th>Pot</th><th>Wage</th><th>Thru</th><th>Apps</th><th>G</th><th>A</th><th>Rating</th></tr>
  <tr><td colspan="13" class="sec">Starting eleven</td></tr>${xi.map((p,i)=>row(p,lu.slots[i][0],i)).join('')}<tr><td colspan="13" class="sec">Substitutes</td></tr>${bench.map(p=>row(p,'Sub')).join('')}<tr><td colspan="13" class="sec">Reserves</td></tr>${others.map(p=>row(p,'')).join('')}</table></div></div>`)}
-function pickP(id){if(!PICK){PICK=id;return squadUI()}if(PICK===id){PICK=null;return squadUI()}const lu=lineup(0),ids=lu.xi.map(p=>p.id),bench=lu.bench.map(p=>p.id);const a=PICK,b=id;PICK=null;
- const ia=ids.indexOf(a),ib=ids.indexOf(b);if(ia>=0&&ib>=0){[ids[ia],ids[ib]]=[ids[ib],ids[ia]]}else if(ia>=0)ids[ia]=b;else if(ib>=0)ids[ib]=a;else return squadUI();
- const p=R.pl.find(q=>q.id===ids[ia>=0?ia:ib]);if(p&&(p.inj||p.ban))toast(`${p.n} is not available.`);R.xi[0]=ids;hSave();squadUI()}
+function pickP(id){if(!PICK){PICK=id;return squadUI()}if(PICK===id){PICK=null;return squadUI()}const lu=lineup(0),ids=lu.xi.map(p=>p.id),bn=lu.bench.map(p=>p.id);const a=PICK,b=id;PICK=null;
+ const ia=ids.indexOf(a),ib=ids.indexOf(b),ja=bn.indexOf(a),jb=bn.indexOf(b);
+ if(ia>=0&&ib>=0)[ids[ia],ids[ib]]=[ids[ib],ids[ia]];
+ else if(ia>=0){ids[ia]=b;if(jb>=0)bn[jb]=a}                 // starter with a sub or a reserve: the starter takes his place on the bench
+ else if(ib>=0){ids[ib]=a;if(ja>=0)bn[ja]=b}
+ else if(ja>=0&&jb>=0)[bn[ja],bn[jb]]=[bn[jb],bn[ja]];       // two subs trade places
+ else if(ja>=0)bn[ja]=b;                                      // a sub and a reserve: the reserve becomes a sub
+ else if(jb>=0)bn[jb]=a;
+ else return squadUI();
+ const p=R.pl.find(q=>q.id===b),q2=R.pl.find(q=>q.id===a);[p,q2].forEach(x=>{if(x&&(x.inj||x.ban))toast(`${x.n} is not available.`)});
+ R.xi[0]=ids;(R.bn=R.bn||{})[0]=bn;hSave();squadUI()}
 function playerUI(id){const p=R.pl.find(q=>q.id===id);if(!p)return;const mine=p.tid===0;
  const groups=Object.keys(SG).filter(g=>p.pos=='GK'?true:g!='gk');const grp=groups.map(gk=>{const [gn,ks]=SG[gk],room=hRoom(p,gk);return`<div class="grp"><div class="gh"><b>${gn}</b>${mine&&!R.stage?B(`trainUI(${p.id},'${gk}')`,room?'Train (1 pt)':'Maxed','xs '+(room&&R.pts?'':'off')):''}</div>${ks.map(k=>`<div class="rt" title="${esc(SD[k])}"><span>${SN[k]}</span><i><em style="width:${p.sk[k]}%"></em><u style="left:${p.mx[k]}%"></u></i><b>${p.sk[k]}</b></div>`).join('')}</div>`}).join('');
  const car=p.car.filter(c=>c[1]>=0).map(c=>`<tr><td>${c[0]}</td><td>${R.t[c[1]]?esc(R.t[c[1]].ab):'-'}</td><td>${c[2+SI.gp]}</td><td>${c[2+SI.g]}</td><td>${c[2+SI.a]}</td><td>${c[2+SI.gp]?f1(c[2+SI.rat]/c[2+SI.gp]):'-'}</td></tr>`).join('');
