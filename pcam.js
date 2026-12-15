@@ -86,7 +86,7 @@ function pcField(){const ox=-((camX*S*.8)%400)-200;
  // night, snow and rain tints and the penalty flag (the sideline view gets these from its own field layer)
  try{if(G.night){X.fillStyle='rgba(4,8,24,.6)';X.fillRect(0,0,W,TOP-6);X.fillStyle='rgba(8,14,40,.2)';X.fillRect(0,TOP-6,W,H)}
   if(feat('weather')){if(G.wx=='snow'){X.fillStyle='rgba(240,245,255,.3)';X.fillRect(0,TOP-6,W,H)}else if(G.wx=='rain'){X.fillStyle='rgba(20,30,60,.16)';X.fillRect(0,0,W,H)}}
-  if(G.flag&&G.phase=='post'){const v=pcCS(G.flag.x,G.flag.y,0);if(v[2]>1){const s=pcSP(v),k=pcK(v[2])/PCSPR,w=Math.sin(performance.now()/1000*9)*1.5*k;X.fillStyle='#facc15';X.beginPath();X.moveTo(s[0],s[1]);X.lineTo(s[0]+8*k,s[1]-3*k+w);X.lineTo(s[0]+k,s[1]-7*k);X.closePath();X.fill()}}}catch(e){}}
+  if(G.flag&&(G.phase=='post'||G.phase=='pen')){const v=pcCS(G.flag.x,G.flag.y,0);if(v[2]>1){const s=pcSP(v),k=pcK(v[2])/PCSPR,w=Math.sin(performance.now()/1000*9)*1.5*k;X.fillStyle='#facc15';X.beginPath();X.moveTo(s[0],s[1]);X.lineTo(s[0]+8*k,s[1]-3*k+w);X.lineTo(s[0]+k,s[1]-7*k);X.closePath();X.fill()}}}catch(e){}}
 // ---------- first-person hands ----------
 function pcHands(f,now){const b=P.b,hold=(b.st=='carry'&&b.c===f)||((b.st=='qb'||b.st=='pre')&&f===P.off[0]&&f.s=='O'),u=H/80,c=TEAM[f.t]||TEAM.C,sk=typeof skinOf=='function'?skinOf(f):'#e0ac85';
  const sp=Math.hypot(f.vx||0,f.vy||0),sw=sp>1.5?Math.sin(now*(6+sp*.6)):0,aim=!!(P.aim&&f===P.off[0]),up=f.s=='D'&&G.phase=='play'&&b.st=='air';

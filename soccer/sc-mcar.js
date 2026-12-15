@@ -23,7 +23,7 @@ function mcSeats(t){const dv=divOf(t),n=R.t.filter((_,i)=>divOf(i)===dv).length,
 function mcRelabel(i){if(!i||!R.t[i])return;const sw=t=>t===0?i:t===i?0:t,swA=a=>Array.isArray(a)?a.map(sw):a;
  [R.t[0],R.t[i]]=[R.t[i],R.t[0]];
  R.pl.forEach(p=>{p.tid=sw(p.tid);(p.car||[]).forEach(c=>{c[1]=sw(c[1])})});
- if(R.xi){const a=R.xi[0],b=R.xi[i];R.xi[0]=b||null;R.xi[i]=a||null}
+ if(R.xi){const a=R.xi[0],b=R.xi[i];R.xi[0]=b||null;R.xi[i]=a||null}if(R.bn){const a=R.bn[0],b=R.bn[i];R.bn[0]=b||null;R.bn[i]=a||null}
  const swS=S=>S&&S.forEach(d=>d.forEach(g=>{g[0]=sw(g[0]);g[1]=sw(g[1])}));swS(R.sched);swS(R.sched2);
  (R.hist||[]).forEach(h=>{h.champ=sw(h.champ);h.table=swA(h.table);h.table2=swA(h.table2);if(Array.isArray(h.rec)){const a=h.rec[0];h.rec[0]=h.rec[i];h.rec[i]=a}});
  const C=R.cup;if(C){C.alive=swA(C.alive);C.bye=swA(C.bye);if(C.ties)C.ties=C.ties.map(swA);(C.res||[]).forEach(r=>{r.a=sw(r.a);r.b=sw(r.b);r.w=sw(r.w)});if(C.win!=null)C.win=sw(C.win)}

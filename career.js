@@ -7,7 +7,7 @@ const CPOS=['QB','RB','WR','TE','DL','LB','CB','S'];
 const meRow=()=>R.pl.find(p=>p.id===R.me);
 const myPos=()=>{const p=meRow();return p?p.g:'QB'};
 const qbIsMe=()=>!CAR()||myPos()=='QB';
-function careerMe(){if(!CAR()||!P)return null;return P.off.concat(P.def).find(p=>p.pid===R.me)||null}
+function careerMe(){if(!CAR()||!P)return null;return P.off.concat(P.def).find(p=>p.pid===R.me&&!p.gone)||null}
 function myUnitOn(){if(!CAR())return true;const me=careerMe();if(!me)return false;return(me.t=='U'&&P.off.includes(me)&&G.poss=='U')||(me.t=='U'&&P.def.includes(me)&&G.poss=='C')||(P.b.st=='carry'&&P.b.c===me)}
 function autoMode(){return CAR()&&G&&G.live&&!myUnitOn()}
 function careerCd(){if(!CAR())return;const me=careerMe();if(me&&P.def.includes(me))cd=me;else if(!P.def.includes(cd))cd=P.def[0]}

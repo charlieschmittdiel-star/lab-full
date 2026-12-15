@@ -74,7 +74,10 @@ function callForBall(){const e=myEnt(),b=G&&G.b;if(!e||!b||!b.own||b.own.t!==0||
 {const _hk=hKey;hKey=function(code,down){if(CAREER()&&G&&G.waitSub&&down&&!G.paused){if(code=='Space'){G.ff=!G.ff;return}}return _hk(code,down)}}
 // fast-forward while you wait on the bench
 {const _hs=hStep;hStep=function(dt){_hs(dt);if(G&&G.waitSub&&!G.paused&&G.live){for(let i=0;i<3&&G&&G.waitSub&&G.phase!='over';i++)_hs(dt)}}}
-{const _dh=drawHUD;drawHUD=function(){_dh();if(!CAREER()||!G)return;try{if(G.waitSub){CX.font='700 15px system-ui';CX.textAlign='center';CX.fillStyle='rgba(15,23,42,.85)';const t='You start on the bench. You come on at half time.';const w=CX.measureText(t).width+30;CX.fillRect(VW/2-w/2,VH-110,w,30);CX.fillStyle='#fde68a';CX.fillText(t,VW/2,VH-95)}
+// button: sim straight to the moment you come on (shown only while you wait on the bench)
+function simToSub(){if(!G||!G.waitSub)return;const g=G;g.paused=false;g.ff=0;closeModal();const go=()=>{let n=0;while(G===g&&g.waitSub&&g.phase!='over'&&n++<5000)hStep(1/30);if(G===g&&g.waitSub&&g.phase!='over')setTimeout(go,0)};go()}
+{const t=$('gtop');if(t&&!$('subsim')){const b=document.createElement('button');b.id='subsim';b.type='button';b.textContent='Sim until I come on';b.style.display='none';b.onclick=simToSub;t.insertBefore(b,t.firstChild)}}
+{const _dh=drawHUD;drawHUD=function(){_dh();try{const sb=$('subsim');if(sb){const v=!!(CAREER()&&G&&G.waitSub&&!G.paused&&G.phase!='over')?'':'none';if(sb.style.display!==v)sb.style.display=v}}catch(x){}if(!CAREER()||!G)return;try{if(G.waitSub){CX.font='700 15px system-ui';CX.textAlign='center';CX.fillStyle='rgba(15,23,42,.85)';const t='You start on the bench. You come on at half time (or press Sim until I come on).';const w=CX.measureText(t).width+30;CX.fillRect(VW/2-w/2,VH-110,w,30);CX.fillStyle='#fde68a';CX.fillText(t,VW/2,VH-95)}
  const e=myEnt();if(e&&G.b.own&&G.b.own.t===0&&G.b.own!==e&&!G.paused){CX.font='600 12px system-ui';CX.textAlign='right';CX.fillStyle='rgba(226,232,240,.85)';CX.fillText('Q or Tab: call for the ball',VW-14,VH-40)}}catch(x){}}}
 // ---------- after each match: XP, trust, the press ----------
 function matchXP(b,won,drew){return b[SI.g]*30+b[SI.a]*20+b[SI.sot]*4+b[SI.pac]*.25+b[SI.tkl]*4+b[SI.int]*3+(b[SI.rat]-6)*20+(won?15:drew?6:2)}
