@@ -18,7 +18,7 @@ const GUARD=['han','pas','thr','spd','stl','acc','vis','drb','mid','ft'],BIG=['s
 function stLevel(q,r,type){Object.keys(q.sk).forEach(k=>{let v=r+(rnd()-.5)*10;if(type=='g'){if(GUARD.includes(k))v+=6;if(BIG.includes(k))v-=6}else{if(BIG.includes(k))v+=6;if(GUARD.includes(k))v-=6}q.sk[k]=clamp(Math.round(v),25,97)});
  q.ht=type=='g'?clamp(q.ht,72,78):Math.max(q.ht,80)}
 // the user's own player: full basketball ratings if the career has them, else the four-rating version
-function stMe(q,m){const set=(ks,v)=>ks.forEach(k=>{if(k in q.sk)q.sk[k]=clamp(Math.round(v+(rnd()-.5)*6),25,97)});
+function stMe(q,m){if(m.hd=='L'||m.hd=='R')q.hd=m.hd;const set=(ks,v)=>ks.forEach(k=>{if(k in q.sk)q.sk[k]=clamp(Math.round(v+(rnd()-.5)*6),25,97)});
  if(m.fsk&&typeof m.fsk=='object'){Object.keys(q.sk).forEach(k=>{if(typeof m.fsk[k]=='number')q.sk[k]=clamp(Math.round(m.fsk[k]),20,99)});if(m.ht>0)q.ht=m.ht;return}
  const s=m.sk||{spd:60,str:60,awr:60,skl:60};set(['spd','acc','vert','sta'],s.spd);set(['str','id','post','orb'],s.str);set(['hiq','vis','pd','stl','blk','pas'],s.awr);set(['han','drb','lay','mid','thr','ft','dnk'],s.skl)}
 const stName=(q,n)=>{n=String(n||'You').slice(0,24);const i=n.indexOf(' ');q.n=n;q.fn=i>0?n.slice(0,i):n;q.ln=i>0?n.slice(i+1):''};

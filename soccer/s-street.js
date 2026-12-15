@@ -13,7 +13,7 @@ if(!/street\.html/.test(location.pathname))return;
 const ST={to:3,hlen:2,on:0};
 const GK_K=['div','han','pos','kic'],S5=[['CM',.34,.36],['ST',.6,.64]];
 function stLevel(q,r,gk){Object.keys(q.sk).forEach(k=>{const isGk=GK_K.includes(k);let v;if(gk)v=isGk?r+8+(rnd()-.5)*8:(k=='kic'?r:32+rnd()*12);else v=isGk?18+rnd()*10:r+(rnd()-.5)*10;q.sk[k]=clamp(Math.round(v),15,97)})}
-function stMe(q,m){const set=(ks,v)=>ks.forEach(k=>{if(k in q.sk)q.sk[k]=clamp(Math.round(v+(rnd()-.5)*6),25,97)});
+function stMe(q,m){if(m.hd=='L'||m.hd=='R')q.ft=m.hd;const set=(ks,v)=>ks.forEach(k=>{if(k in q.sk)q.sk[k]=clamp(Math.round(v+(rnd()-.5)*6),25,97)});
  if(m.fsk&&typeof m.fsk=='object'){Object.keys(q.sk).forEach(k=>{if(typeof m.fsk[k]=='number')q.sk[k]=clamp(Math.round(m.fsk[k]),15,99)});return}
  const s=m.sk||{spd:60,str:60,awr:60,skl:60};set(['spd','acc','agi','sta'],s.spd);set(['str','hd','tkl'],s.str);set(['vis','mrk','int','lpa'],s.awr);set(['dri','ctl','fin','shp','lng','crs'],s.skl)}
 const stName=(q,n)=>{n=String(n||'You').slice(0,24);const i=n.indexOf(' ');q.n=n;q.fn=i>0?n.slice(0,i):n;q.ln=i>0?n.slice(i+1):n};
