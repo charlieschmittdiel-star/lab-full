@@ -191,8 +191,10 @@ function step(dt){
  if(b.st=='air'){b.t+=dt;const k=Math.min(1,b.t/b.T);b.x=b.sx+(b.tx-b.sx)*k;b.y=b.sy+(b.ty-b.sy)*k;if(k>=1)resolve()}
  else if(c){b.x=c.x;b.y=c.y}else if(b.st=='qb'){b.x=qb.x;b.y=qb.y}else if(b.st=='tip'){b.tt+=dt;if(b.tt>=b.T2)tipEnd()}
  const h=c||(b.st=='qb'?qb:null);
- if(h)D.forEach(p=>{const col=p.eng&&((h==qb&&b.st=='qb')||(c&&P.kr))&&dist(p,h)<1.9;if((p.eng&&!col)||p.cool>0||dist(p,h)>(p.hs>0?1.8:col?1.9:1.3))return;p.cool=col?.5:.25;
-  let pr=h==qb&&!P.scr?.6:clamp(NF(.55,.95)+(TK(p)-BT(h))/160,.25,NF(.9,.97));if(col)pr*=.6;if(FT('nfl')&&P.run&&h===O[P.ho]&&!P.rec)pr*=.8;if(h.jk>0)pr*=p.hs>0?.5:NF(.12,.3);if(p.hs>0)pr=Math.min(.97,pr+.3);pr*=tackleMod(p,h);
+ // a free defender right next to the QB (still holding the ball) always sacks him, unless a juke, spin or truck has just beaten him
+ if(h)D.forEach(p=>{if(P.over)return;const adj=h==qb&&b.st=='qb'&&!p.eng&&!p.fall&&!p.gone&&!(p.bite>0)&&!(p.stun>0)&&dist(p,h)<=1;
+  const col=p.eng&&((h==qb&&b.st=='qb')||(c&&P.kr))&&dist(p,h)<1.9;if(!adj&&((p.eng&&!col)||p.cool>0||dist(p,h)>(p.hs>0?1.8:col?1.9:1.3)))return;p.cool=col?.5:.25;
+  let pr=h==qb&&!P.scr?.6:clamp(NF(.55,.95)+(TK(p)-BT(h))/160,.25,NF(.9,.97));if(col)pr*=.6;if(FT('nfl')&&P.run&&h===O[P.ho]&&!P.rec)pr*=.8;if(h.jk>0)pr*=p.hs>0?.5:NF(.12,.3);if(p.hs>0)pr=Math.min(.97,pr+.3);pr*=tackleMod(p,h);if(adj)pr=1;
   const tkOk=rnd()<pr;if(typeof tkLog=='function')tkLog(tkOk,p,h);if(tkOk){P.tkl=p;if(!(c&&(c.y<.8||c.y>52.2)))ragTackle(p,h);if(p.hs>0&&h!=qb&&rnd()<.07+(HP(p)-BS(h))/400){p.hs=0;return endPlay('fum',h.x)}endPlay(b.st=='qb'?'sack':'tackle',h.x-(p.hs>0?d*1.5:0))}else brokeTackle(p,h)});
  if(c&&!P.over){if(c.y<.8||c.y>52.2){P.oob=1;endPlay('tackle',c.x)}else if((c.x-(d>0?110:10))*d>=0)endPlay('td')}}
 function swt(){const D=P.def;if(G.phase=='pre'){const o=[...D].sort((a,b)=>a.y-b.y);cd=o[(o.indexOf(cd)+1)%11];G.cdi=P.def.indexOf(cd);return}const b=P.b,f=b.st=='carry'?b.c:b;cd=D.filter(p=>p!=cd).reduce((a,p)=>dist(p,f)<dist(a,f)?p:a)}

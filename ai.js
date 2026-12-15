@@ -72,6 +72,12 @@ function cpuDef(){const iq=IQ(),k=Object.keys(DPRE),pick=a=>a[rnd()*a.length|0];
  const burn=G.dburn||{};return['Cover 2 Zone','Cover 3','Man Free','Blitz'].sort((a,b)=>(burn[a]||0)-(burn[b]||0)+(rnd()-.5)*8)[0]}
 // ---------- CPU quarterback ----------
 function throwAway(){const qb=P.off[0];throwAt(qb.x+G.dir*7,qb.y<26.5?1:52)}
+// Does the QB see a defender running at him from the line-of-scrimmage side? Free (unblocked) defenders in front of him,
+// within about 13 yards and inside his field of view (about 80 degrees either side of where he is looking), heading at him.
+function qbSeesHeat(qb){const d=G.dir;return P.def.some(p=>{if(p.eng||p.fall||p.gone||(p.x-qb.x)*d<=0)return false;
+ const dx=qb.x-p.x,dy=qb.y-p.y,m=Math.hypot(dx,dy);if(m>13||m<.01)return false;
+ const vx=p.vx||0,vy=p.vy||0,v=Math.hypot(vx,vy),cl=(vx*dx+vy*dy)/m;if(v<2||cl<2||cl<v*.7)return false;   // running at him, not across or away
+ const a=Math.atan2(-dy,-dx)-qb.fa;return Math.abs(Math.atan2(Math.sin(a),Math.cos(a)))<1.4})}
 function cpuQB(dt){const iq=P.off[0].t=='C'?IQ():.8,d=G.dir,L=P.L,O=P.off,D=P.def,qb=O[0];
  const th=D.filter(p=>p.rush&&!p.eng).reduce((a,p)=>!a||dist(p,qb)<dist(a,qb)?p:a,null),dn=th?dist(th,qb):99;
  const lead=G.sc[1]-G.sc[0],late=G.q>=4&&lead<0&&G.clk<=180,need=G.down>=3?G.ytg:0;
@@ -85,8 +91,10 @@ function cpuQB(dt){const iq=P.off[0].t=='C'?IQ():.8,d=G.dir,L=P.L,O=P.off,D=P.de
  P.look=best?best.r:null;const want=1.1+iq*1.2-Math.max(0,P.t-2.4)*.8;
  if(best&&best.open>=want&&P.t>1.15)return throwTo(best.r);
  if(dn<2.6&&P.t>1){if(best&&rnd()<dt*5*(1-iq))return throwTo(best.r);if(rnd()<dt*6*iq){if(best&&best.open>.9)return throwTo(best.r);return throwAway()}}
- if(P.t>1.8){const ahead={x:qb.x+d*5,y:qb.y};if(!D.some(p=>!p.eng&&dist(p,ahead)<5.5)&&rnd()<dt*(.6+iq*3)){mv(qb,L+d*3,qb.y,qb.spd,dt);return}}
- if(dn<5){const up=iq>.45&&th&&Math.abs(th.y-qb.y)>2.5,ey=qb.y<10?1:qb.y>43?-1:(th&&qb.y>th.y?1:-1);mv(qb,up?qb.x+d*1.5:L-6*d,qb.y+ey*(up?2:8),qb.spd*.95,dt)}
+ // a defender coming at him from the line-of-scrimmage side: no scrambling (or stepping up) into him
+ const heat=qbSeesHeat(qb);
+ if(P.t>1.8&&!heat){const ahead={x:qb.x+d*5,y:qb.y};if(!D.some(p=>!p.eng&&dist(p,ahead)<5.5)&&rnd()<dt*(.6+iq*3)){mv(qb,L+d*3,qb.y,qb.spd,dt);return}}
+ if(dn<5){const up=iq>.45&&th&&Math.abs(th.y-qb.y)>2.5&&!heat,ey=qb.y<10?1:qb.y>43?-1:(th&&qb.y>th.y?1:-1);mv(qb,up?qb.x+d*1.5:L-6*d,qb.y+ey*(up?2:8),qb.spd*.95,dt)}
  if(P.t>3.6){if(best&&(best.open>.6||rnd()>iq))throwTo(best.r);else throwAway()}}
 // ---------- CPU ball carrier ----------
 function cpuRun(c,dt){const iq=c.t=='C'?IQ():.75,d=G.dir,D=P.def;let best=[d,0],bs=-1e9;
