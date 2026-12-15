@@ -21,7 +21,8 @@ function tptBanner(t,s){const w=$('wrap');if(!w)return;
   const st=document.createElement('style');st.textContent=`#tptb{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);z-index:6;text-align:center;pointer-events:none;opacity:0;font-family:"Trebuchet MS",sans-serif}
 #tptb .t{font:900 46px "Trebuchet MS",sans-serif;letter-spacing:2px;color:#fff;padding:6px 30px;background:#334155e6;border-radius:6px;transform:skewX(-8deg);text-shadow:0 3px 0 #0008;white-space:nowrap}
 #tptb .s{display:inline-block;margin-top:6px;font:700 15px "Trebuchet MS",sans-serif;color:#fff;background:#000b;padding:4px 14px;border-radius:12px}#tptb .s:empty{display:none}
-#tptb.show{animation:resIn 1.7s ease-out forwards}
+#tptb.show{animation:tptIn 1.7s ease-out forwards}
+@keyframes tptIn{0%{opacity:0;transform:translate(-50%,-50%) scale(.6)}12%{opacity:1;transform:translate(-50%,-50%) scale(1.08)}22%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{opacity:0}}
 @media (pointer:coarse){#tptb .t{font-size:32px}}
 html body.ui3 #tptb .t{font-family:var(--disp);font-style:italic;font-weight:800;letter-spacing:1px}`;document.head.appendChild(st)}
  const e=$('tptb');e.className='';void e.offsetWidth;e.querySelector('.t').textContent=t;e.querySelector('.s').textContent=s||'';e.className='show'}
